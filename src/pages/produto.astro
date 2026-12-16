@@ -1,11 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
-import TopoPagina from '../components/TopoPagina.astro';
 import Midia from '../components/Midia.astro';
 import Grafismo from '../components/Grafismo.astro';
 import RotinaCard from '../components/RotinaCard.astro';
 import CtaBotao from '../components/CtaBotao.astro';
-import { reader, getSettings, getFuncionalidades, getRotinasPorMomento } from '../lib/content';
+import { reader, getSettings, getFuncionalidades, getRotinasPorMomento, tituloHtml } from '../lib/content';
 const settings = await getSettings();
 const p = await reader.singletons.produto.readOrThrow();
 const funcs = await getFuncionalidades();
@@ -16,12 +15,39 @@ const tamFunc = ['s-7 r-2', 's-5', 's-5', 's-4', 's-4', 's-4'];
 const tamRot = (n: number, i: number) => (n === 1 ? 's-9' : n === 2 ? (i === 0 ? 's-5' : 's-4') : 's-3');
 ---
 <Base titulo={p.seo.titulo} descricao={p.seo.descricao}>
-  <TopoPagina selo={p.selo} titulo={p.titulo} subtitulo={p.subtitulo}>
-    <div class="abas" role="tablist" aria-label="Formas de explorar o produto">
-      <a href="#funcionalidades" role="tab" data-aba="funcionalidades" aria-selected="true"><span class="indice">A</span>{p.rotuloFuncionalidades}</a>
-      <a href="#rotinas" role="tab" data-aba="rotinas" aria-selected="false"><span class="indice">B</span>{p.rotuloRotinas}</a>
+  <!-- HERO: seletor A / B -->
+  <section class="hero-produto">
+    <Grafismo tipo="grade" class="hp-grade" />
+    <div class="container">
+      <div class="hp-texto">
+        <span class="selo">{p.selo}</span>
+        <h1 class="hp-titulo" set:html={tituloHtml(p.titulo)} />
+        <p class="lead">{p.subtitulo}</p>
+      </div>
+      <div class="bento hp-seletor" role="tablist" aria-label="Formas de explorar o produto">
+        <a href="#funcionalidades" role="tab" data-aba="funcionalidades" aria-selected="true" class="cel s-7 hp-opcao">
+          <div class="hp-op-topo">
+            <span class="hp-letra">A</span>
+            <span class="hp-estado">Visualizando</span>
+          </div>
+          <div>
+            <p class="hp-op-titulo">{p.rotuloFuncionalidades}</p>
+            <p class="hp-op-lista">{funcs.map((f) => f.entry.nome).join(' · ')}</p>
+          </div>
+        </a>
+        <a href="#rotinas" role="tab" data-aba="rotinas" aria-selected="false" class="cel s-5 hp-opcao">
+          <div class="hp-op-topo">
+            <span class="hp-letra">B</span>
+            <span class="hp-estado">Visualizando</span>
+          </div>
+          <div>
+            <p class="hp-op-titulo">{p.rotuloRotinas}</p>
+            <p class="hp-op-lista">{momentos.map((m) => `${m.numero} ${m.rotulo}`).join(' · ')}</p>
+          </div>
+        </a>
+      </div>
     </div>
-  </TopoPagina>
+  </section>
 
   <!-- POR FUNCIONALIDADE -->
   <section id="funcionalidades" class="secao cinza visao" role="tabpanel" data-painel="funcionalidades">
@@ -84,10 +110,24 @@ const tamRot = (n: number, i: number) => (n === 1 ? 's-9' : n === 2 ? (i === 0 ?
 </Base>
 
 <style>
-  .abas { display: flex; flex-wrap: wrap; gap: 0; margin-top: 16px; border-bottom: 1px solid var(--cinza-300); }
-  .abas a { display: inline-flex; gap: 12px; align-items: baseline; padding: 14px 28px 14px 0; margin-right: 28px; text-decoration: none; font-size: clamp(1.2rem, 2vw, 1.6rem); font-weight: 800; letter-spacing: -0.035em; color: var(--cinza-500); box-shadow: inset 0 -3px 0 transparent; transition: color .15s, box-shadow .15s; }
-  .abas a[aria-selected='true'] { color: var(--preto); box-shadow: inset 0 -3px 0 var(--amarelo); }
-  .abas a:hover { color: var(--preto); }
+  /* hero produto */
+  .hero-produto { position: relative; overflow: hidden; padding: clamp(64px, 9vw, 112px) 0 56px; border-bottom: 1px solid var(--cinza-300); }
+  .hero-produto :global(.hp-grade) { left: 0; top: 0; width: 100%; height: 62%; color: var(--cinza-100); }
+  .hero-produto::after { content: ''; position: absolute; left: 0; right: 0; top: 30%; height: 32%; background: linear-gradient(transparent, var(--branco)); pointer-events: none; }
+  .hp-texto { position: relative; z-index: 1; display: grid; gap: 24px; max-width: 900px; margin-bottom: clamp(40px, 6vw, 72px); }
+  .hp-titulo { font-size: clamp(2.6rem, 6vw, 5.2rem); font-weight: 800; letter-spacing: -0.05em; line-height: .98; }
+  .hp-seletor { position: relative; z-index: 1; grid-auto-rows: minmax(220px, auto); }
+  .hp-opcao { text-decoration: none; background: var(--cinza-100); transition: background .2s, color .2s, transform .15s; }
+  .hp-opcao:hover { transform: translateY(-2px); }
+  .hp-opcao[aria-selected='true'] { background: var(--preto); color: var(--branco); }
+  .hp-op-topo { display: flex; justify-content: space-between; align-items: flex-start; }
+  .hp-letra { font-size: clamp(4rem, 8vw, 7rem); font-weight: 800; letter-spacing: -0.06em; line-height: .8; color: transparent; -webkit-text-stroke: 1.5px var(--preto); }
+  .hp-opcao[aria-selected='true'] .hp-letra { -webkit-text-stroke-color: var(--amarelo); }
+  .hp-estado { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 6px 12px; border-radius: 999px; background: var(--amarelo); color: var(--preto); opacity: 0; transition: opacity .2s; }
+  .hp-opcao[aria-selected='true'] .hp-estado { opacity: 1; }
+  .hp-op-titulo { font-size: clamp(1.6rem, 2.8vw, 2.4rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1.05; }
+  .hp-op-lista { margin-top: 10px; font-size: 14px; font-weight: 600; color: var(--cinza-500); }
+  .hp-opcao[aria-selected='true'] .hp-op-lista { color: #a3a3a3; }
   .visao { scroll-margin-top: 76px; padding-top: 72px; }
   .visao[hidden] { display: none; }
 

@@ -1,15 +1,36 @@
 ---
 import Base from '../layouts/Base.astro';
-import TopoPagina from '../components/TopoPagina.astro';
 import FaqLista from '../components/FaqLista.astro';
 import CtaBotao from '../components/CtaBotao.astro';
+import Grafismo from '../components/Grafismo.astro';
 import { reader, getSettings } from '../lib/content';
 const settings = await getSettings();
 const f = await reader.singletons.faq.readOrThrow();
+const total = String(f.perguntas.length).padStart(2, '0');
 ---
 <Base titulo={f.seo.titulo} descricao={f.seo.descricao}>
-  <TopoPagina selo="Ajuda" titulo={f.titulo} />
-  <section class="secao" style="padding-top: 0">
+  <!-- HERO: interrogação tipográfica -->
+  <section class="hero-faq">
+    <Grafismo tipo="pontos" class="hf-pontos" />
+    <div class="container hf-grade">
+      <div class="hf-texto">
+        <span class="selo">Ajuda</span>
+        <h1 class="hf-titulo">{f.titulo}</h1>
+        <p class="lead">Respostas rápidas sobre contratação, pagamentos e uso da plataforma.</p>
+        <div class="botoes">
+          <a href="#perguntas" class="btn btn-escuro">Ver as perguntas</a>
+          <CtaBotao cta={{ texto: 'Falar com vendas', acao: 'vendas' }} settings={settings} variante="secundario" />
+        </div>
+      </div>
+      <div class="hf-sinal" aria-hidden="true">
+        <Grafismo tipo="circulo" class="hf-circulo" />
+        <span class="hf-interrogacao">?</span>
+        <span class="hf-total"><strong>{total}</strong>perguntas respondidas</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao" id="perguntas" style="scroll-margin-top: 76px">
     <div class="container" style="max-width: 920px"><FaqLista perguntas={f.perguntas} /></div>
   </section>
   <section class="secao cinza">
@@ -19,3 +40,20 @@ const f = await reader.singletons.faq.readOrThrow();
     </div>
   </section>
 </Base>
+<style>
+  .hero-faq { position: relative; overflow: hidden; background: var(--cinza-100); padding: clamp(56px, 8vw, 96px) 0; }
+  .hero-faq :global(.hf-pontos) { left: 0; bottom: 0; width: 40%; height: 55%; color: var(--cinza-300); }
+  .hf-grade { position: relative; display: grid; gap: 40px; align-items: center; grid-template-columns: 1.3fr 1fr; }
+  .hf-texto { display: grid; gap: 24px; }
+  .hf-titulo { font-size: clamp(2.8rem, 6.4vw, 5.6rem); font-weight: 800; letter-spacing: -0.05em; line-height: .95; max-width: 9ch; }
+  .hf-sinal { position: relative; aspect-ratio: 1; display: grid; place-items: center; max-width: 460px; width: 100%; justify-self: end; }
+  .hero-faq :global(.hf-circulo) { inset: 0; width: 100%; height: 100%; color: var(--amarelo); }
+  .hf-interrogacao { position: relative; font-size: clamp(14rem, 30vw, 26rem); font-weight: 800; line-height: .8; letter-spacing: -0.06em; color: var(--preto); transform: translateY(4%); }
+  .hf-total { position: absolute; left: -8%; bottom: 6%; display: grid; gap: 2px; padding: 18px 22px; border-radius: var(--raio-m); background: var(--preto); color: var(--branco); font-size: 13px; font-weight: 700; letter-spacing: .04em; }
+  .hf-total strong { font-size: 32px; letter-spacing: -0.04em; line-height: 1; color: var(--amarelo); }
+  @media (max-width: 860px) {
+    .hf-grade { grid-template-columns: 1fr; }
+    .hf-sinal { justify-self: center; max-width: 300px; }
+    .hf-total { left: -4%; }
+  }
+</style>

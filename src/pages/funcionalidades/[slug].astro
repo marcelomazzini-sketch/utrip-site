@@ -1,12 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
-import TopoPagina from '../../components/TopoPagina.astro';
 import Midia from '../../components/Midia.astro';
 import Grafismo from '../../components/Grafismo.astro';
 import RotinaCard from '../../components/RotinaCard.astro';
 import ProximoLink from '../../components/ProximoLink.astro';
 import CtaBotao from '../../components/CtaBotao.astro';
-import { getSettings, getFuncionalidades, getRotinas } from '../../lib/content';
+import { getSettings, getFuncionalidades, getRotinas, tituloHtml } from '../../lib/content';
 
 export async function getStaticPaths() {
   const funcs = await getFuncionalidades();
@@ -29,7 +28,24 @@ const ant = idx > 0 ? { href: `/funcionalidades/${funcs[idx - 1].slug}`, nome: f
 const prox = idx < funcs.length - 1 ? { href: `/funcionalidades/${funcs[idx + 1].slug}`, nome: funcs[idx + 1].entry.nome } : null;
 ---
 <Base titulo={f.seo.titulo || `${f.nome} — Utrip`} descricao={f.seo.descricao || f.resumo}>
-  <TopoPagina selo={`Funcionalidade · ${n2(idx)} / ${String(funcs.length).padStart(2, '0')}`} titulo={f.titulo || f.nome} subtitulo={f.subtitulo} />
+  <!-- HERO: numeral gigante -->
+  <section class="hero-func">
+    <span class="hfn-numeral" aria-hidden="true">{n2(idx)}</span>
+    <Grafismo tipo="circulo" class="hfn-ponto" />
+    <div class="container hfn-grade">
+      <div class="hfn-texto">
+        <span class="selo">Funcionalidade · {n2(idx)} / {String(funcs.length).padStart(2, '0')}</span>
+        <p class="hfn-nome">{f.nome}</p>
+        <h1 class="hfn-titulo" set:html={tituloHtml(f.titulo || f.nome)} />
+        <p class="lead">{f.subtitulo}</p>
+      </div>
+      <nav class="hfn-outras" aria-label="Outras funcionalidades">
+        {funcs.map((x, i) => (
+          <a href={`/funcionalidades/${x.slug}`} aria-current={i === idx ? 'page' : undefined}><span class="indice">{n2(i)}</span>{x.entry.nome}</a>
+        ))}
+      </nav>
+    </div>
+  </section>
 
   <section class="secao cinza" style="padding-top: 64px">
     <div class="container">
@@ -90,6 +106,18 @@ const prox = idx < funcs.length - 1 ? { href: `/funcionalidades/${funcs[idx + 1]
 </Base>
 
 <style>
+  .hero-func { position: relative; overflow: hidden; padding: clamp(64px, 9vw, 120px) 0 clamp(48px, 6vw, 80px); }
+  .hfn-numeral { position: absolute; right: -0.04em; top: 50%; transform: translateY(-50%); font-size: clamp(14rem, 34vw, 32rem); font-weight: 800; letter-spacing: -0.07em; line-height: .8; color: transparent; -webkit-text-stroke: 2px var(--cinza-300); pointer-events: none; user-select: none; }
+  .hero-func :global(.hfn-ponto) { width: 28px; height: 28px; right: 8%; top: 18%; color: var(--amarelo); }
+  .hfn-grade { position: relative; display: grid; gap: 48px; grid-template-columns: 1fr; }
+  .hfn-texto { display: grid; gap: 20px; max-width: 780px; }
+  .hfn-nome { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; box-shadow: inset 0 -3px 0 var(--amarelo); justify-self: start; }
+  .hfn-titulo { font-size: clamp(2.6rem, 5.8vw, 5rem); font-weight: 800; letter-spacing: -0.05em; line-height: .98; }
+  .hfn-outras { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hfn-outras a { display: inline-flex; gap: 8px; align-items: baseline; padding: 9px 16px; border-radius: 999px; border: 1px solid var(--cinza-300); background: var(--branco); text-decoration: none; font-weight: 700; font-size: 14px; transition: border-color .15s; }
+  .hfn-outras a:hover { border-color: var(--preto); }
+  .hfn-outras a[aria-current] { background: var(--preto); color: var(--branco); border-color: var(--preto); }
+  .hfn-outras a[aria-current] .indice { color: var(--amarelo); }
   .cinza-c { background: var(--cinza-100); }
   .secao.cinza .cinza-c { background: #ebebeb; }
   .indice-cel { min-height: 420px; }

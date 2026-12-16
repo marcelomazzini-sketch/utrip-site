@@ -5,6 +5,11 @@
   },
   "titulo": "Planos simples,\nsem surpresa",
   "subtitulo": "Escolha o plano do tamanho do seu hotel. Troque quando quiser.",
+  "destaques": [
+    "Sem fidelidade",
+    "Troque de plano quando quiser",
+    "Teste antes de contratar"
+  ],
   "mostrarAnual": true,
   "rotuloDescontoAnual": "2 meses grátis",
   "planos": [

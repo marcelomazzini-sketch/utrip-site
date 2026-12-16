@@ -5,8 +5,7 @@ interface Props { selo?: string | null; titulo: string; subtitulo?: string | nul
 const { selo, titulo, subtitulo, centro = false } = Astro.props;
 ---
 <section class:list={['topo', centro && 'centro']}>
-  <Grafismo tipo="arcos" class="topo-arcos" />
-  <Grafismo tipo="circulo" class="topo-circulo" />
+  <Grafismo tipo="listras" class="topo-listras" />
   <div class="container">
     <div class="texto">
       {selo && <span class="selo">{selo}</span>}
@@ -18,11 +17,9 @@ const { selo, titulo, subtitulo, centro = false } = Astro.props;
 </section>
 <style>
   .topo { position: relative; overflow: hidden; padding: clamp(64px, 10vw, 128px) 0 clamp(48px, 7vw, 88px); }
-  .topo :global(.topo-arcos) { width: min(560px, 60vw); height: min(560px, 60vw); right: 0; top: 0; color: var(--cinza-300); }
-  .topo :global(.topo-circulo) { width: 28px; height: 28px; right: min(240px, 26vw); top: 96px; color: var(--amarelo); }
+  .topo { border-bottom: 1px solid var(--cinza-300); }
+  .topo :global(.topo-listras) { width: min(360px, 40vw); height: 100%; right: 0; top: 0; color: var(--cinza-100); }
   .texto { position: relative; display: grid; gap: 24px; max-width: 860px; }
   .centro .texto { margin: 0 auto; text-align: center; justify-items: center; }
-  .centro :global(.topo-arcos) { right: auto; left: 0; transform: scaleX(-1); }
-  .centro :global(.topo-circulo) { right: auto; left: min(240px, 26vw); }
   .h1 { font-size: clamp(2.4rem, 5.6vw, 4.6rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1; }
 </style>

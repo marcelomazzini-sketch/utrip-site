@@ -1,38 +1,86 @@
 ---
 import Base from '../layouts/Base.astro';
-import TopoPagina from '../components/TopoPagina.astro';
 import Grafismo from '../components/Grafismo.astro';
-import { reader } from '../lib/content';
+import CtaBotao from '../components/CtaBotao.astro';
+import { reader, getSettings, tituloHtml } from '../lib/content';
+const settings = await getSettings();
 const c = await reader.singletons.contato.readOrThrow();
+const [principal, ...outros] = c.canais;
+const quebra = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace('@', '@<wbr>');
+const externo = (u?: string | null) => (u?.startsWith('http') ? '' : undefined);
 ---
 <Base titulo={c.seo.titulo} descricao={c.seo.descricao}>
-  <TopoPagina selo="Contato" titulo={c.titulo} subtitulo={c.texto} />
-  <section class="secao" style="padding-top: 0">
+  <!-- HERO: tela dividida com o canal principal -->
+  <section class="hero-contato">
+    <div class="hc-esquerda">
+      <div class="hc-texto">
+        <span class="selo">Contato</span>
+        <h1 class="hc-titulo" set:html={tituloHtml(c.titulo)} />
+        <p class="lead">{c.texto}</p>
+      </div>
+    </div>
+    {principal && (
+      <a class="hc-direita escuro" href={principal.url || '#'} data-externo={externo(principal.url)} data-evento={`click_contato_${principal.rotulo.toLowerCase()}`} data-acao="vendas">
+        <Grafismo tipo="meio-circulo" class="hc-meio" />
+        <Grafismo tipo="listras" class="hc-listras" />
+        <span class="selo">Canal principal · {principal.rotulo}</span>
+        <strong class="hc-valor" set:html={quebra(principal.valor)} />
+        <span class="hc-acao">Abrir {principal.rotulo}</span>
+      </a>
+    )}
+  </section>
+
+  <section class="secao">
     <div class="container">
-      <ul class="canais bento">
-        {c.canais.map((k, i) => (
-          <li class:list={['cel', i === 0 ? 's-7 r-2 preta' : 's-5 r-2 cinza-c']}>
-            {i === 0 ? <Grafismo tipo="aneis" class="c-aneis" /> : <Grafismo tipo="quarto" class="c-quarto" />}
-            <a href={k.url || '#'} data-externo={k.url?.startsWith('http') ? '' : undefined} data-evento={`click_contato_${k.rotulo.toLowerCase()}`} data-acao="vendas">
+      <ul class="bento canais">
+        {outros.map((k) => (
+          <li class="cel cinza-c s-6">
+            <a href={k.url || '#'} data-externo={externo(k.url)} data-evento={`click_contato_${k.rotulo.toLowerCase()}`} data-acao="vendas">
               <span class="selo">{k.rotulo}</span>
-              <strong set:html={k.valor.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace('@', '@<wbr>')} />
+              <strong set:html={quebra(k.valor)} />
               <span class="texto-link acao">Abrir {k.rotulo}</span>
             </a>
           </li>
         ))}
+        <li class="cel branca s-3 atalho">
+          <span class="indice muted">Já é cliente</span>
+          <p class="atalho-texto">Acesse o sistema</p>
+          <CtaBotao cta={{ texto: settings.textoEntrar || 'Entrar', acao: 'login' }} settings={settings} variante="escuro" tamanho="pequeno" />
+        </li>
+        <li class="cel amarela s-3 atalho">
+          <span class="indice">Prefere testar sozinho</span>
+          <p class="atalho-texto">Comece agora</p>
+          <CtaBotao cta={{ texto: 'Testar grátis', acao: 'trial' }} settings={settings} variante="escuro" tamanho="pequeno" />
+        </li>
       </ul>
     </div>
   </section>
 </Base>
 <style>
+  .hero-contato { display: grid; grid-template-columns: 1fr 1fr; min-height: min(78vh, 720px); border-bottom: 1px solid var(--cinza-300); }
+  .hc-esquerda { display: flex; align-items: flex-end; justify-content: flex-start; padding: clamp(56px, 8vw, 112px) clamp(28px, 5vw, 72px) clamp(56px, 7vw, 96px) max(var(--gutter), calc((100vw - var(--largura)) / 2)); }
+  .hc-texto { display: grid; gap: 24px; width: 100%; max-width: 560px; }
+  .hc-titulo { font-size: clamp(2.4rem, 4.4vw, 4.2rem); font-weight: 800; letter-spacing: -0.05em; line-height: .98; }
+  .hc-direita { position: relative; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; gap: 28px; padding: clamp(40px, 6vw, 88px) clamp(28px, 5vw, 72px); text-decoration: none; }
+  .hc-direita > :not(.grafismo) { position: relative; z-index: 1; }
+  .hero-contato :global(.hc-meio) { width: 70%; height: auto; right: -10%; top: 0; transform: rotate(180deg); color: var(--amarelo); }
+  .hero-contato :global(.hc-listras) { left: 0; top: 0; width: 45%; height: 40%; color: #ffffff12; }
+  .hc-valor { font-size: clamp(2.2rem, 4.6vw, 4.2rem); font-weight: 800; letter-spacing: -0.05em; line-height: 1; overflow-wrap: break-word; }
+  .hc-acao { align-self: flex-start; font-weight: 800; font-size: 18px; padding: 14px 24px; border-radius: 999px; background: var(--amarelo); color: var(--preto); transition: transform .15s; }
+  .hc-direita:hover .hc-acao { transform: translateX(4px); }
+
   .canais { list-style: none; margin: 0; padding: 0; }
-  .canais li { padding: 0; }
-  .canais a { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: clamp(28px, 3vw, 44px); text-decoration: none; }
-  .canais strong { font-size: clamp(1.8rem, 3.6vw, 3.2rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1.05; overflow-wrap: break-word; }
-  .cinza-c strong { font-size: clamp(1.6rem, 2.6vw, 2.4rem); }
+  .canais li:not(.atalho) { padding: 0; }
+  .canais a { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; padding: clamp(28px, 3vw, 40px); text-decoration: none; }
+  .canais strong { font-size: clamp(1.6rem, 2.6vw, 2.4rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1.05; overflow-wrap: break-word; }
   .acao { align-self: flex-start; }
-  .preta .acao:hover { color: var(--preto); }
   .cinza-c { background: var(--cinza-100); }
-  .canais :global(.c-aneis) { width: 420px; height: 420px; right: -120px; bottom: -160px; color: #ffffff1c; }
-  .canais :global(.c-quarto) { width: 88px; height: 88px; right: 0; top: 0; color: var(--amarelo); transform: scaleX(-1); }
+  .atalho-texto { font-size: clamp(1.3rem, 2vw, 1.7rem); font-weight: 800; letter-spacing: -0.04em; }
+  .atalho :global(.btn) { align-self: flex-start; }
+
+  @media (max-width: 860px) {
+    .hero-contato { grid-template-columns: 1fr; min-height: 0; }
+    .hc-esquerda { justify-content: flex-start; padding: 56px var(--gutter) 40px; }
+    .hc-direita { min-height: 380px; padding: 40px var(--gutter); }
+  }
 </style>

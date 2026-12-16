@@ -266,6 +266,10 @@ export default config({
         seo,
         titulo: fields.text({ label: 'Título', multiline: true }),
         subtitulo: fields.text({ label: 'Subtítulo', multiline: true }),
+        destaques: fields.array(fields.text({ label: 'Destaque' }), {
+          label: 'Destaques do topo (3 frases curtas)',
+          itemLabel: (p) => p.value,
+        }),
         mostrarAnual: fields.checkbox({ label: 'Mostrar opção mensal/anual', defaultValue: true }),
         rotuloDescontoAnual: fields.text({ label: 'Selo do anual (ex.: 2 meses grátis)' }),
         planos: fields.array(

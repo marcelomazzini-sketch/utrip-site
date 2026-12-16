@@ -1,11 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
-import TopoPagina from '../../components/TopoPagina.astro';
 import Midia from '../../components/Midia.astro';
 import Grafismo from '../../components/Grafismo.astro';
 import ProximoLink from '../../components/ProximoLink.astro';
 import CtaBotao from '../../components/CtaBotao.astro';
-import { getSettings, getFuncionalidades, getRotinas, momentoDe } from '../../lib/content';
+import { getSettings, getFuncionalidades, getRotinas, getRotinasPorMomento, momentoDe, tituloHtml } from '../../lib/content';
 
 export async function getStaticPaths() {
   const rotinas = await getRotinas();
@@ -16,6 +15,7 @@ const rotinas = await getRotinas();
 const idx = rotinas.findIndex((r) => r.slug === Astro.params.slug);
 const { entry: r } = rotinas[idx];
 const m = momentoDe(r.momento);
+const momentos = await getRotinasPorMomento();
 const funcs = await getFuncionalidades();
 const usadas = r.funcionalidades.map((s) => funcs.find((f) => f.slug === s)).filter((f): f is NonNullable<typeof f> => Boolean(f));
 const n2 = (i: number) => String(i + 1).padStart(2, '0');
@@ -25,15 +25,38 @@ const prox = idx < rotinas.length - 1 ? { href: `/rotinas/${rotinas[idx + 1].slu
 const tamUsada = (n: number, i: number) => (n === 1 ? 's-12' : n === 2 ? (i === 0 ? 's-7' : 's-5') : ['s-5', 's-4', 's-3'][i % 3]);
 ---
 <Base titulo={r.seo.titulo || `${r.nome} — Rotinas Utrip`} descricao={r.seo.descricao || r.resumo}>
-  <TopoPagina selo={`Rotina · ${n2(idx)} / ${String(rotinas.length).padStart(2, '0')} · ${m.rotulo}`} titulo={r.titulo || r.nome} subtitulo={r.resumo}>
-    <p class="quem"><span class="indice">Quem faz</span>{r.quem}</p>
-  </TopoPagina>
+  <!-- HERO: linha dos momentos do dia -->
+  <section class="hero-rotina">
+    <Grafismo tipo="quarto" class="hr-quarto" />
+    <div class="container">
+      <div class="hr-grade">
+        <div class="hr-texto">
+          <span class="selo">Rotina · {n2(idx)} / {String(rotinas.length).padStart(2, '0')}</span>
+          <h1 class="hr-titulo" set:html={tituloHtml(r.titulo || r.nome)} />
+          <p class="lead">{r.resumo}</p>
+        </div>
+        <div class="hr-quem">
+          <span class="indice">Quem faz</span>
+          <p>{r.quem}</p>
+        </div>
+      </div>
+      <ol class="hr-linha" aria-label="Momentos do dia">
+        {momentos.map((mm) => (
+          <li class:list={[mm.valor === r.momento && 'atual']} aria-current={mm.valor === r.momento ? 'step' : undefined}>
+            <span class="hr-num">{mm.numero}</span>
+            <span class="hr-rot">{mm.rotulo}</span>
+            {mm.valor === r.momento && <span class="hr-voce">Esta rotina</span>}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
 
   <!-- ANTES / DEPOIS -->
-  <section class="secao cinza" style="padding-top: 64px">
+  <section class="secao" style="padding-top: 64px">
     <div class="container">
       <div class="bento">
-        <div class="cel branca s-5 antes">
+        <div class="cel cinza-c s-5 antes">
           <span class="selo">Hoje</span>
           <p class="frase-antes">{r.antes}</p>
         </div>
@@ -102,8 +125,26 @@ const tamUsada = (n: number, i: number) => (n === 1 ? 's-12' : n === 2 ? (i === 
 </Base>
 
 <style>
-  .quem { display: flex; gap: 14px; align-items: baseline; font-weight: 700; font-size: 18px; }
-  .quem .indice { color: var(--cinza-500); text-transform: uppercase; }
+  .hero-rotina { position: relative; overflow: hidden; background: var(--cinza-100); padding: clamp(64px, 9vw, 112px) 0 0; }
+  .hero-rotina :global(.hr-quarto) { width: min(340px, 34vw); height: min(340px, 34vw); right: 0; top: 0; color: var(--branco); transform: scaleX(-1); }
+  .hr-grade { position: relative; display: grid; gap: 40px; grid-template-columns: 1fr auto; align-items: end; }
+  .hr-texto { display: grid; gap: 22px; max-width: 760px; }
+  .hr-titulo { font-size: clamp(2.6rem, 5.8vw, 5rem); font-weight: 800; letter-spacing: -0.05em; line-height: .98; }
+  .hr-quem { display: grid; gap: 6px; padding: 22px 26px; border-radius: var(--raio-m); background: var(--preto); color: var(--branco); min-width: 240px; }
+  .hr-quem .indice { color: var(--amarelo); text-transform: uppercase; }
+  .hr-quem p { font-size: 20px; font-weight: 800; letter-spacing: -0.03em; }
+  .hr-linha { position: relative; list-style: none; margin: clamp(48px, 7vw, 88px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--preto); }
+  .hr-linha li { position: relative; display: grid; gap: 4px; padding: 22px 16px 28px 0; color: var(--cinza-500); }
+  .hr-linha li::before { content: ''; position: absolute; top: -8px; left: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--cinza-100); border: 2px solid var(--preto); }
+  .hr-linha li.atual { color: var(--preto); }
+  .hr-linha li.atual::before { background: var(--amarelo); width: 18px; height: 18px; top: -10px; }
+  .hr-num { font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 800; letter-spacing: -0.05em; line-height: 1; }
+  .hr-rot { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .hr-voce { justify-self: start; margin-top: 8px; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--preto); color: var(--branco); }
+  @media (max-width: 760px) {
+    .hr-grade { grid-template-columns: 1fr; }
+    .hr-linha { grid-template-columns: repeat(2, 1fr); }
+  }
   .cinza-c { background: var(--cinza-100); }
   .antes, .depois { min-height: 280px; }
   .frase-antes { font-size: clamp(1.2rem, 1.8vw, 1.5rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.35; color: var(--cinza-500); text-decoration: line-through; text-decoration-color: var(--cinza-300); text-decoration-thickness: 2px; }

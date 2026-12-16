@@ -1,18 +1,37 @@
 ---
 import Base from '../layouts/Base.astro';
-import TopoPagina from '../components/TopoPagina.astro';
 import PlanosGrid from '../components/PlanosGrid.astro';
 import FaqLista from '../components/FaqLista.astro';
-import { reader, getSettings } from '../lib/content';
+import Grafismo from '../components/Grafismo.astro';
+import { reader, getSettings, tituloHtml } from '../lib/content';
 const settings = await getSettings();
 const p = await reader.singletons.planos.readOrThrow();
 const faq = await reader.singletons.faq.readOrThrow();
+const n2 = (i: number) => String(i + 1).padStart(2, '0');
 ---
 <Base titulo={p.seo.titulo} descricao={p.seo.descricao}>
-  <TopoPagina selo="Planos e preços" titulo={p.titulo} subtitulo={p.subtitulo} centro />
-  <section class="secao cinza" style="padding-top: 72px">
+  <!-- HERO: escuro e centrado -->
+  <section class="hero-planos escuro">
+    <Grafismo tipo="aneis" class="hpl-aneis" />
+    <Grafismo tipo="circulo" class="hpl-ponto" />
+    <div class="container hpl-conteudo">
+      <span class="selo">Planos e preços</span>
+      <h1 class="display hpl-titulo" set:html={tituloHtml(p.titulo)} />
+      <p class="lead">{p.subtitulo}</p>
+    </div>
+    {p.destaques.length > 0 && (
+      <div class="container">
+        <ul class="hpl-destaques">
+          {p.destaques.map((d, i) => <li><span class="indice">{n2(i)}</span>{d}</li>)}
+        </ul>
+      </div>
+    )}
+  </section>
+
+  <section class="secao cinza grade-planos">
     <div class="container"><PlanosGrid settings={settings} /></div>
   </section>
+
   <section class="secao">
     <div class="container grid-2" style="align-items:start">
       <h2 class="h2">Dúvidas sobre<br />os planos</h2>
@@ -20,3 +39,21 @@ const faq = await reader.singletons.faq.readOrThrow();
     </div>
   </section>
 </Base>
+<style>
+  .hero-planos { position: relative; overflow: hidden; padding: clamp(80px, 11vw, 150px) 0 0; text-align: center; }
+  .hero-planos :global(.hpl-aneis) { width: min(1100px, 130vw); height: min(1100px, 130vw); left: 50%; top: 50%; transform: translate(-50%, -50%); color: #ffffff10; }
+  .hero-planos :global(.hpl-ponto) { width: 22px; height: 22px; left: calc(50% + min(330px, 34vw)); top: 26%; color: var(--amarelo); }
+  .hpl-conteudo { position: relative; display: grid; gap: 24px; justify-items: center; }
+  .hpl-titulo { max-width: 12ch; }
+  .hpl-destaques { position: relative; list-style: none; margin: clamp(56px, 8vw, 96px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid #ffffff24; }
+  .hpl-destaques li { display: flex; gap: 14px; align-items: baseline; justify-content: center; padding: 28px 16px; font-weight: 700; font-size: 17px; letter-spacing: -0.015em; }
+  .hpl-destaques li + li { border-left: 1px solid #ffffff24; }
+  .hpl-destaques .indice { color: var(--amarelo); }
+  .grade-planos { padding-top: 72px; }
+  @media (max-width: 760px) {
+    .hero-planos :global(.hpl-ponto) { display: none; }
+    .hpl-destaques { grid-template-columns: 1fr; }
+    .hpl-destaques li { justify-content: flex-start; padding: 18px 0; }
+    .hpl-destaques li + li { border-left: 0; border-top: 1px solid #ffffff24; }
+  }
+</style>
