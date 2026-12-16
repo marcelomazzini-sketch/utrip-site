@@ -1,0 +1,51 @@
+{
+  "nome": "Analisar o mês",
+  "momento": "mensal",
+  "ordem": 1,
+  "quem": "Gestão e proprietário",
+  "resumo": "Quanto o hotel vendeu direto, de onde vieram as reservas e quanto economizou.",
+  "titulo": "O mês inteiro\nem uma leitura.",
+  "antes": "Juntar relatórios de vários sistemas para entender o resultado.",
+  "depois": "Os dashboards mostram vendas diretas, origem das reservas e receita, com comparação entre períodos.",
+  "passos": [
+    {
+      "titulo": "Compare períodos",
+      "texto": "Mês atual contra o anterior e o mesmo mês do ano passado.",
+      "midia": {
+        "tipo": "browser",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": "Dashboard mensal"
+      }
+    },
+    {
+      "titulo": "Entenda a origem",
+      "texto": "Quais canais e campanhas trouxeram reservas.",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    },
+    {
+      "titulo": "Planeje o próximo mês",
+      "texto": "Ajuste tarifas e promoções a partir dos dados.",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    }
+  ],
+  "funcionalidades": [
+    "dashboards",
+    "financeiro",
+    "gestao"
+  ],
+  "seo": {
+    "titulo": "",
+    "descricao": ""
+  }
+}

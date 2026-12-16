@@ -3,98 +3,131 @@ import Base from '../layouts/Base.astro';
 import TopoPagina from '../components/TopoPagina.astro';
 import Midia from '../components/Midia.astro';
 import Grafismo from '../components/Grafismo.astro';
+import RotinaCard from '../components/RotinaCard.astro';
 import CtaBotao from '../components/CtaBotao.astro';
-import { reader, getSettings } from '../lib/content';
+import { reader, getSettings, getFuncionalidades, getRotinasPorMomento } from '../lib/content';
 const settings = await getSettings();
 const p = await reader.singletons.produto.readOrThrow();
+const funcs = await getFuncionalidades();
+const momentos = await getRotinasPorMomento();
+const nomesFunc = Object.fromEntries(funcs.map((f) => [f.slug, f.entry.nome]));
 const n2 = (i: number) => String(i + 1).padStart(2, '0');
-// tamanhos das células de recursos: pares assimétricos que somam 12 por linha
-const pares = [['s-7', 's-5'], ['s-4', 's-8']];
-function tamanhos(n: number, inverter: boolean) {
-  return Array.from({ length: n }, (_, i) => {
-    const linha = Math.floor(i / 2);
-    if (i === n - 1 && n % 2 === 1) return 's-12';
-    const par = pares[(linha + (inverter ? 1 : 0)) % 2];
-    return par[i % 2];
-  });
-}
-const tamIntegracoes = ['s-4', 's-3', 's-5', 's-6', 's-3', 's-3'];
+const tamFunc = ['s-7 r-2', 's-5', 's-5', 's-4', 's-4', 's-4'];
+const tamRot = (n: number, i: number) => (n === 1 ? 's-9' : n === 2 ? (i === 0 ? 's-5' : 's-4') : 's-3');
 ---
 <Base titulo={p.seo.titulo} descricao={p.seo.descricao}>
   <TopoPagina selo={p.selo} titulo={p.titulo} subtitulo={p.subtitulo}>
-    <nav class="ancoras" aria-label="Módulos">
-      {p.modulos.map((m, i) => <a href={`#${m.ancora.slug}`}><span class="indice">{n2(i)}</span>{m.ancora.name}</a>)}
-    </nav>
+    <div class="abas" role="tablist" aria-label="Formas de explorar o produto">
+      <a href="#funcionalidades" role="tab" data-aba="funcionalidades" aria-selected="true"><span class="indice">A</span>{p.rotuloFuncionalidades}</a>
+      <a href="#rotinas" role="tab" data-aba="rotinas" aria-selected="false"><span class="indice">B</span>{p.rotuloRotinas}</a>
+    </div>
   </TopoPagina>
 
-  {p.modulos.map((m, idx) => {
-    const par = idx % 2 === 0;
-    const tams = tamanhos(m.recursos.length, idx % 2 === 1);
-    return (
-      <section id={m.ancora.slug} class:list={['secao modulo', par && 'cinza']}>
-        <div class="container">
-          <div class="bento">
-            <div class:list={['cel s-5 r-2 mod-info', par ? 'preta' : 'branca']}>
-              {par ? <Grafismo tipo="arcos" class="mod-arcos" /> : <Grafismo tipo="pontos" class="mod-pontos" />}
-              <span class="numeral vazado mod-num">{n2(idx)}</span>
-              <div class="stack" style="--gap:16px">
-                <h2 class="h2">{m.ancora.name}</h2>
-                <p class="muted mod-resumo">{m.resumo}</p>
-              </div>
-            </div>
-            <div class:list={['cel s-7 r-2 mod-midia', par ? 'branca' : 'cinza-c']}>
-              <Midia midia={m.midia} />
-            </div>
-            {m.recursos.map((r, i) => (
-              <div class:list={['cel recurso', i === 0 && !par ? 'amarela' : par ? 'branca' : 'cinza-c', tams[i]]}>
-                <span class="indice muted">{n2(i)}</span>
-                <p class="recurso-texto">{r}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-    );
-  })}
-
-  <section class="secao escuro integracoes">
-    <Grafismo tipo="grade" class="int-grade" />
+  <!-- POR FUNCIONALIDADE -->
+  <section id="funcionalidades" class="secao cinza visao" role="tabpanel" data-painel="funcionalidades">
     <div class="container">
       <div class="bento">
-        <div class="cel vazia s-12 int-topo">
-          <h2 class="h2">{p.integracoes.titulo}</h2>
-          <p class="lead">{p.integracoes.texto}</p>
-        </div>
-        {p.integracoes.itens.map((it, i) => (
-          <div class:list={['cel int-item', i === 2 ? 'amarela' : 'grafite', tamIntegracoes[i % tamIntegracoes.length]]}>
-            <span class="indice muted">{n2(i)}</span>
-            <p class="int-nome">{it}</p>
+        {funcs.map((f, i) => (
+          <a href={`/funcionalidades/${f.slug}`} class:list={['cel func-card', i === 0 ? 'preta' : 'branca', tamFunc[i % tamFunc.length]]}>
+            {i === 0 && <Grafismo tipo="arcos" class="func-arcos" />}
+            {i === 4 && <Grafismo tipo="pontos" class="func-pontos" />}
+            <div class="func-topo">
+              <span class="numeral-m vazado">{n2(i)}</span>
+              <h2 class="func-nome">{f.entry.nome}</h2>
+              <p class="muted">{f.entry.resumo}</p>
+            </div>
+            {i === 0 && <div class="func-midia"><Midia midia={f.entry.midia} /></div>}
+            <div class="func-rodape">
+              <p class="recursos-linha">{f.entry.recursos.map((r) => r.titulo).join(' · ')}</p>
+              <span class="texto-link">Explorar</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- POR ROTINA -->
+  <section id="rotinas" class="secao visao" role="tabpanel" data-painel="rotinas">
+    <div class="container">
+      <p class="lead intro-rotinas">{p.introRotinas}</p>
+      <div class="dia">
+        {momentos.map((m, mi) => (
+          <div class="bento faixa">
+            <div class:list={['cel s-3 marca-cel', mi === 0 ? 'amarela' : 'cinza-c']}>
+              {mi === 0 && <Grafismo tipo="quarto" class="m-quarto" />}
+              <span class="indice">{n2(mi)}</span>
+              <div>
+                <strong class="numeral-m">{m.marca}</strong>
+                <p class="rotulo-momento">{m.rotulo}</p>
+              </div>
+            </div>
+            {m.rotinas.map((r, i) => (
+              <RotinaCard slug={r.slug} rotina={r.entry} nomesFunc={nomesFunc} class={tamRot(m.rotinas.length, i)} destaque={mi === momentos.length - 1} />
+            ))}
           </div>
         ))}
-        <div class="cel vazia s-12 int-cta">
-          <CtaBotao cta={{ texto: 'Testar grátis', acao: 'trial' }} settings={settings} />
-        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao escuro cta-produto">
+    <Grafismo tipo="meio-circulo" class="cp-meio" />
+    <div class="container">
+      <h2 class="h2">Veja na prática<br />com os dados do seu hotel.</h2>
+      <div class="botoes">
+        <CtaBotao cta={{ texto: 'Testar grátis', acao: 'trial' }} settings={settings} />
+        <CtaBotao cta={{ texto: 'Falar com vendas', acao: 'vendas' }} settings={settings} variante="secundario" />
       </div>
     </div>
   </section>
 </Base>
+
 <style>
-  .ancoras { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
-  .ancoras a { display: inline-flex; gap: 10px; align-items: baseline; text-decoration: none; font-weight: 700; font-size: 15px; padding: 12px 20px; border-radius: 999px; border: 1px solid var(--cinza-300); background: var(--branco); transition: border-color .15s; }
-  .ancoras a .indice { color: var(--cinza-500); }
-  .ancoras a:hover { border-color: var(--preto); }
-  .modulo { scroll-margin-top: 76px; }
-    .mod-resumo { font-size: 1.1rem; }
-  .modulo :global(.mod-arcos) { width: 100%; height: 100%; right: 0; top: 0; color: #ffffff14; }
-  .modulo :global(.mod-pontos) { width: 60%; height: 50%; right: 0; top: 0; color: var(--cinza-300); }
+  .abas { display: flex; flex-wrap: wrap; gap: 0; margin-top: 16px; border-bottom: 1px solid var(--cinza-300); }
+  .abas a { display: inline-flex; gap: 12px; align-items: baseline; padding: 14px 28px 14px 0; margin-right: 28px; text-decoration: none; font-size: clamp(1.2rem, 2vw, 1.6rem); font-weight: 800; letter-spacing: -0.035em; color: var(--cinza-500); box-shadow: inset 0 -3px 0 transparent; transition: color .15s, box-shadow .15s; }
+  .abas a[aria-selected='true'] { color: var(--preto); box-shadow: inset 0 -3px 0 var(--amarelo); }
+  .abas a:hover { color: var(--preto); }
+  .visao { scroll-margin-top: 76px; padding-top: 72px; }
+  .visao[hidden] { display: none; }
+
+  .func-card { text-decoration: none; min-height: 260px; transition: transform .15s, border-color .15s; }
+  .func-card:hover { transform: translateY(-2px); border-color: var(--preto); }
+  .func-topo { display: grid; gap: 12px; }
+  .func-nome { font-size: clamp(1.6rem, 2.8vw, 2.4rem); letter-spacing: -0.04em; }
+  .func-rodape { display: grid; gap: 14px; }
+  .recursos-linha { font-size: 14px; font-weight: 600; color: var(--cinza-500); }
+  .preta .recursos-linha { color: #a3a3a3; }
+  .func-card .texto-link { justify-self: start; }
+  .preta:hover .texto-link { color: var(--preto); }
+  .func-midia { max-width: 560px; }
+  .cinza :global(.func-arcos) { width: 70%; height: 70%; right: 0; top: 0; color: #ffffff12; }
+  .cinza :global(.func-pontos) { width: 50%; height: 60%; right: 0; top: 0; color: var(--cinza-300); }
+
+  .intro-rotinas { margin-bottom: 48px; }
+  .dia { display: grid; gap: 16px; }
+  .faixa { grid-auto-rows: minmax(240px, auto); }
+  .marca-cel { justify-content: space-between; }
+  .marca-cel .numeral-m { font-size: clamp(2.2rem, 3.6vw, 3.6rem); white-space: nowrap; }
   .cinza-c { background: var(--cinza-100); }
-  .mod-midia { justify-content: center; }
-  .recurso { min-height: 150px; }
-  .recurso-texto { font-size: clamp(1.2rem, 1.8vw, 1.6rem); font-weight: 750; letter-spacing: -0.03em; line-height: 1.15; }
-  .integracoes { overflow: hidden; }
-  .integracoes :global(.int-grade) { inset: 0; width: 100%; height: 100%; color: #ffffff0a; }
-  .int-topo { gap: 16px; justify-content: flex-start; min-height: 0; }
-  .int-item { min-height: 140px; }
-  .int-nome { font-size: clamp(1.3rem, 2.2vw, 2rem); font-weight: 800; letter-spacing: -0.04em; }
-  .int-cta { min-height: 0; align-items: flex-start; }
+  .rotulo-momento { margin-top: 8px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .dia :global(.m-quarto) { width: 90px; height: 90px; right: 0; top: 0; color: #0a0a0a1a; transform: scaleX(-1); }
+
+  .cta-produto { overflow: hidden; }
+  .cta-produto .container { position: relative; display: grid; gap: 28px; justify-items: start; }
+  .cta-produto :global(.cp-meio) { width: min(560px, 55vw); height: auto; right: -40px; bottom: 0; color: var(--grafite); }
 </style>
+
+<script>
+  const abas = [...document.querySelectorAll<HTMLAnchorElement>('[data-aba]')];
+  const paineis = [...document.querySelectorAll<HTMLElement>('[data-painel]')];
+  function mostrar(nome: string, rolar = false) {
+    abas.forEach((a) => a.setAttribute('aria-selected', String(a.dataset.aba === nome)));
+    paineis.forEach((p) => (p.hidden = p.dataset.painel !== nome));
+    if (rolar) document.getElementById(nome)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  abas.forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); history.replaceState(null, '', `#${a.dataset.aba}`); mostrar(a.dataset.aba!); }));
+  const inicial = location.hash === '#rotinas' ? 'rotinas' : 'funcionalidades';
+  mostrar(inicial, location.hash === '#rotinas');
+  window.addEventListener('hashchange', () => mostrar(location.hash === '#rotinas' ? 'rotinas' : 'funcionalidades', true));
+</script>

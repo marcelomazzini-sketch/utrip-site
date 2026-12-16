@@ -4,77 +4,9 @@
     "descricao": "Conheça os módulos da plataforma Utrip: motor de reservas, pagamentos e gestão."
   },
   "selo": "Produto",
-  "titulo": "Tudo o que o seu hotel precisa\npara vender direto",
-  "subtitulo": "Módulos integrados, uma assinatura, um só painel.",
-  "modulos": [
-    {
-      "ancora": {
-        "name": "Motor de reservas",
-        "slug": "motor-de-reservas"
-      },
-      "resumo": "Transforme o seu site e as suas redes em canais de venda, com uma experiência de reserva simples para o hóspede.",
-      "recursos": [
-        "Disponibilidade e tarifas em tempo real",
-        "Funciona no site, Instagram e WhatsApp",
-        "Cupons e tarifas promocionais",
-        "Experiência otimizada para celular"
-      ],
-      "midia": {
-        "tipo": "browser",
-        "imagem": null,
-        "videoUrl": null,
-        "legenda": "Motor de reservas"
-      }
-    },
-    {
-      "ancora": {
-        "name": "Utrippay",
-        "slug": "utrippay"
-      },
-      "resumo": "Pagamentos pensados para a hotelaria, integrados à reserva e sem conciliação com terceiros.",
-      "recursos": [
-        "Pix, cartão de crédito e parcelamento",
-        "Link de pagamento",
-        "Conciliação automática",
-        "Repasse direto"
-      ],
-      "midia": {
-        "tipo": "phone",
-        "imagem": null,
-        "videoUrl": null,
-        "legenda": "Checkout Utrippay"
-      }
-    },
-    {
-      "ancora": {
-        "name": "Painel de gestão",
-        "slug": "painel-de-gestao"
-      },
-      "resumo": "Acompanhe reservas, recebimentos e resultados das vendas diretas em um único lugar.",
-      "recursos": [
-        "Visão consolidada de reservas",
-        "Relatórios de vendas e recebimentos",
-        "Usuários e permissões",
-        "Exportação de dados"
-      ],
-      "midia": {
-        "tipo": "browser",
-        "imagem": null,
-        "videoUrl": null,
-        "legenda": "Painel de gestão"
-      }
-    }
-  ],
-  "integracoes": {
-    "titulo": "Conecta com o que você já usa",
-    "texto": "Lista provisória. Confirmar as integrações disponíveis.",
-    "itens": [
-      "PMS",
-      "Channel manager",
-      "Google Hotel Ads",
-      "Google Analytics",
-      "Meta Pixel",
-      "WhatsApp"
-    ]
-  }
+  "titulo": "Tudo o que o seu hotel\nprecisa para vender direto",
+  "subtitulo": "Explore a plataforma pelo que ela faz ou pelo que a sua equipe faz todos os dias.",
+  "rotuloFuncionalidades": "Por funcionalidade",
+  "rotuloRotinas": "Por rotina do hotel",
+  "introRotinas": "Da primeira olhada no painel pela manhã ao fechamento do mês: veja como a Utrip entra no dia a dia de cada pessoa da equipe."
 }

@@ -23,13 +23,30 @@ keystatic.config.ts      # schema do CMS: tudo o que é editável
 src/content/             # conteúdo (editado pelo CMS)
   configuracoes.json     # links de redirecionamento, CTA do cabeçalho, rodapé, SEO padrão, GTM
   home.json · produto.json · planos.json · faq.json · contato.json
+  funcionalidades/*.json # grupos de funcionalidades
+  rotinas/*.json         # rotinas do hotel
   legal/*.mdoc           # termos, privacidade, cookies
-src/pages/               # páginas: /, /produto, /planos, /faq, /contato, /legal/[slug]
+src/pages/               # páginas: /, /produto, /funcionalidades/[slug], /rotinas/[slug], /planos, /faq, /contato, /legal/[slug]
 src/components/          # cabeçalho, rodapé, botões, molduras de mídia, planos, FAQ
 src/styles/global.css    # tokens visuais (cores, tipografia, botões)
 public/brand/            # logos (PNG oficiais + SVGs vetorizados)
 public/images/           # imagens enviadas pelo CMS
 ```
+
+## Navegação do produto
+
+O produto pode ser explorado de duas formas, ambas gerenciadas pelo CMS na seção **Produto**:
+
+| Navegação | Coleção no CMS | Páginas |
+|---|---|---|
+| **Por funcionalidade:** grupos como Vendas, Pagamentos, Financeiro, Dashboards, Gestão e Integrações | `src/content/funcionalidades/*.json` | `/funcionalidades/<slug>` |
+| **Por rotina do hotel:** tarefas do dia a dia organizadas por momento (Manhã, Ao longo do dia, Fim do dia, Fim do mês) | `src/content/rotinas/*.json` | `/rotinas/<slug>` |
+
+- No cabeçalho, "Funcionalidades" e "Rotinas" abrem um mega menu cada um. No celular, viram listas expansíveis.
+- A página `/produto` reúne as duas visões em abas. O endereço `/produto#rotinas` abre direto a aba de rotinas.
+- Cada rotina indica as **funcionalidades usadas**, e a página de cada funcionalidade lista automaticamente **as rotinas em que ela aparece**.
+- A Home tem a faixa "Um dia no hotel", com as rotinas agrupadas por momento.
+- A ordem é definida pelo campo **Ordem**. Nas rotinas, ela vale dentro de cada momento do dia.
 
 ## Links de redirecionamento
 

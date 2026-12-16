@@ -1,0 +1,59 @@
+{
+  "nome": "Pagamentos",
+  "ordem": 2,
+  "resumo": "Utrippay: Pix, cartão e parcelamento integrados à reserva.",
+  "titulo": "Receba na hora,\nsem intermediário.",
+  "subtitulo": "O Utrippay é o meio de pagamento feito para a hotelaria.",
+  "midia": {
+    "tipo": "phone",
+    "imagem": null,
+    "videoUrl": null,
+    "legenda": "Checkout Utrippay"
+  },
+  "recursos": [
+    {
+      "titulo": "Pix, cartão e parcelamento",
+      "texto": "As formas de pagamento que o hóspede espera, no checkout da reserva.",
+      "midia": {
+        "tipo": "phone",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": "Checkout"
+      }
+    },
+    {
+      "titulo": "Link de pagamento",
+      "texto": "Cobre por WhatsApp ou e-mail em segundos.",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    },
+    {
+      "titulo": "Sinal e saldo",
+      "texto": "Cobre parte na reserva e o restante depois, conforme a sua política.",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    },
+    {
+      "titulo": "Confirmação automática",
+      "texto": "A reserva é confirmada assim que o pagamento é aprovado.",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    }
+  ],
+  "seo": {
+    "titulo": "",
+    "descricao": ""
+  }
+}

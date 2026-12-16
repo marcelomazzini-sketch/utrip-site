@@ -1,0 +1,59 @@
+{
+  "nome": "Dashboards",
+  "ordem": 4,
+  "resumo": "Indicadores do dia e do mês para decidir rápido.",
+  "titulo": "Os números do hotel,\nem uma tela.",
+  "subtitulo": "Do painel do dia ao fechamento do mês.",
+  "midia": {
+    "tipo": "browser",
+    "imagem": null,
+    "videoUrl": null,
+    "legenda": "Dashboard"
+  },
+  "recursos": [
+    {
+      "titulo": "Painel do dia",
+      "texto": "Reservas novas, chegadas e pagamentos confirmados.",
+      "midia": {
+        "tipo": "browser",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": "Painel do dia"
+      }
+    },
+    {
+      "titulo": "Vendas diretas",
+      "texto": "Quanto o hotel vendeu sem intermediário, no período que você escolher.",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    },
+    {
+      "titulo": "Origem das reservas",
+      "texto": "Quais canais e campanhas trazem hóspedes.",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    },
+    {
+      "titulo": "Receita por período",
+      "texto": "Compare semanas, meses e temporadas.",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    }
+  ],
+  "seo": {
+    "titulo": "",
+    "descricao": ""
+  }
+}

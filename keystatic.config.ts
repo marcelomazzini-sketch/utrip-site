@@ -35,6 +35,7 @@ const midia = (label: string, dir: string) =>
           { label: 'Print em celular', value: 'phone' },
           { label: 'Vídeo', value: 'video' },
           { label: 'Imagem livre', value: 'image' },
+          { label: 'Sem mídia', value: 'nenhuma' },
         ],
         defaultValue: 'browser',
       }),
@@ -85,6 +86,7 @@ export default config({
     navigation: {
       Geral: ['configuracoes'],
       Páginas: ['home', 'produto', 'planos', 'faq', 'contato'],
+      Produto: ['funcionalidades', 'rotinas'],
       Legal: ['legal'],
     },
   },
@@ -250,29 +252,9 @@ export default config({
         selo: fields.text({ label: 'Selo' }),
         titulo: fields.text({ label: 'Título', multiline: true }),
         subtitulo: fields.text({ label: 'Subtítulo', multiline: true }),
-        modulos: fields.array(
-          fields.object({
-            ancora: fields.slug({ name: { label: 'Nome do módulo' } }),
-            resumo: fields.text({ label: 'Resumo', multiline: true }),
-            recursos: fields.array(fields.text({ label: 'Recurso' }), {
-              label: 'Lista de recursos',
-              itemLabel: (p) => p.value,
-            }),
-            midia: midia('Mídia', 'produto'),
-          }),
-          { label: 'Módulos', itemLabel: (p) => p.fields.ancora.value.name }
-        ),
-        integracoes: fields.object(
-          {
-            titulo: fields.text({ label: 'Título' }),
-            texto: fields.text({ label: 'Texto', multiline: true }),
-            itens: fields.array(fields.text({ label: 'Integração' }), {
-              label: 'Integrações',
-              itemLabel: (p) => p.value,
-            }),
-          },
-          { label: 'Integrações' }
-        ),
+        rotuloFuncionalidades: fields.text({ label: 'Aba 1 (rótulo)', defaultValue: 'Por funcionalidade' }),
+        rotuloRotinas: fields.text({ label: 'Aba 2 (rótulo)', defaultValue: 'Por rotina do hotel' }),
+        introRotinas: fields.text({ label: 'Texto de introdução das rotinas', multiline: true }),
       },
     }),
 
@@ -347,6 +329,69 @@ export default config({
   },
 
   collections: {
+    funcionalidades: collection({
+      label: 'Funcionalidades (grupos)',
+      slugField: 'nome',
+      path: 'src/content/funcionalidades/*',
+      format: { data: 'json' },
+      columns: ['ordem'],
+      schema: {
+        nome: fields.slug({ name: { label: 'Nome do grupo' } }),
+        ordem: fields.integer({ label: 'Ordem no menu', defaultValue: 1 }),
+        resumo: fields.text({ label: 'Resumo curto (menu e cards)', multiline: true }),
+        titulo: fields.text({ label: 'Título da página', multiline: true }),
+        subtitulo: fields.text({ label: 'Subtítulo da página', multiline: true }),
+        midia: midia('Mídia principal', 'funcionalidades'),
+        recursos: fields.array(
+          fields.object({
+            titulo: fields.text({ label: 'Recurso' }),
+            texto: fields.text({ label: 'Descrição', multiline: true }),
+            midia: midia('Mídia (opcional)', 'funcionalidades'),
+          }),
+          { label: 'Recursos', itemLabel: (p) => p.fields.titulo.value }
+        ),
+        seo,
+      },
+    }),
+    rotinas: collection({
+      label: 'Rotinas do hotel',
+      slugField: 'nome',
+      path: 'src/content/rotinas/*',
+      format: { data: 'json' },
+      columns: ['momento', 'ordem'],
+      schema: {
+        nome: fields.slug({ name: { label: 'Nome da rotina' } }),
+        momento: fields.select({
+          label: 'Momento do dia',
+          options: [
+            { label: 'Manhã', value: 'manha' },
+            { label: 'Ao longo do dia', value: 'dia' },
+            { label: 'Fim do dia', value: 'fim-dia' },
+            { label: 'Fim do mês', value: 'mensal' },
+          ],
+          defaultValue: 'dia',
+        }),
+        ordem: fields.integer({ label: 'Ordem dentro do momento', defaultValue: 1 }),
+        quem: fields.text({ label: 'Quem faz (ex.: Recepção, Financeiro)' }),
+        resumo: fields.text({ label: 'Resumo curto (menu e cards)', multiline: true }),
+        titulo: fields.text({ label: 'Título da página', multiline: true }),
+        antes: fields.text({ label: 'Como é hoje (sem a Utrip)', multiline: true }),
+        depois: fields.text({ label: 'Como fica com a Utrip', multiline: true }),
+        passos: fields.array(
+          fields.object({
+            titulo: fields.text({ label: 'Passo' }),
+            texto: fields.text({ label: 'Descrição', multiline: true }),
+            midia: midia('Mídia (opcional)', 'rotinas'),
+          }),
+          { label: 'Passo a passo', itemLabel: (p) => p.fields.titulo.value }
+        ),
+        funcionalidades: fields.array(
+          fields.relationship({ label: 'Funcionalidade', collection: 'funcionalidades' }),
+          { label: 'Funcionalidades usadas', itemLabel: (p) => p.value ?? '' }
+        ),
+        seo,
+      },
+    }),
     legal: collection({
       label: 'Páginas legais',
       slugField: 'titulo',

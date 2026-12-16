@@ -40,3 +40,34 @@ export function tituloHtml(titulo: string, destaque?: string | null) {
   }
   return html.replace(/\n/g, '<br />');
 }
+
+/* ---------- navegação por funcionalidade e por rotina ---------- */
+
+export const MOMENTOS = [
+  { valor: 'manha', rotulo: 'Manhã', marca: '07h' },
+  { valor: 'dia', rotulo: 'Ao longo do dia', marca: '10–17h' },
+  { valor: 'fim-dia', rotulo: 'Fim do dia', marca: '18h' },
+  { valor: 'mensal', rotulo: 'Fim do mês', marca: 'Dia 30' },
+] as const;
+
+export async function getFuncionalidades() {
+  const todas = await reader.collections.funcionalidades.all();
+  return todas.sort((a, b) => (a.entry.ordem ?? 99) - (b.entry.ordem ?? 99));
+}
+
+export async function getRotinas() {
+  const todas = await reader.collections.rotinas.all();
+  const ordemMomento = (m: string) => MOMENTOS.findIndex((x) => x.valor === m);
+  return todas.sort(
+    (a, b) => ordemMomento(a.entry.momento) - ordemMomento(b.entry.momento) || (a.entry.ordem ?? 99) - (b.entry.ordem ?? 99)
+  );
+}
+
+export async function getRotinasPorMomento() {
+  const rotinas = await getRotinas();
+  return MOMENTOS.map((m) => ({ ...m, rotinas: rotinas.filter((r) => r.entry.momento === m.valor) })).filter(
+    (g) => g.rotinas.length > 0
+  );
+}
+
+export const momentoDe = (valor: string) => MOMENTOS.find((m) => m.valor === valor) ?? MOMENTOS[1];

@@ -1,0 +1,50 @@
+{
+  "nome": "Cobrar sinal e saldo",
+  "momento": "dia",
+  "ordem": 3,
+  "quem": "Reservas e financeiro",
+  "resumo": "Garanta a reserva com sinal e cobre o restante no prazo certo.",
+  "titulo": "Reserva garantida,\nsaldo no prazo.",
+  "antes": "Controlar em planilha quem pagou o sinal e lembrar de cobrar o saldo.",
+  "depois": "A política de pagamento é aplicada na reserva e o saldo é cobrado por link.",
+  "passos": [
+    {
+      "titulo": "Defina a política",
+      "texto": "Percentual de sinal e prazo do saldo.",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    },
+    {
+      "titulo": "O hóspede paga o sinal",
+      "texto": "Já no checkout da reserva.",
+      "midia": {
+        "tipo": "phone",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": "Pagamento do sinal"
+      }
+    },
+    {
+      "titulo": "Cobre o saldo",
+      "texto": "Envie o link e acompanhe o status no painel.",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    }
+  ],
+  "funcionalidades": [
+    "pagamentos",
+    "financeiro"
+  ],
+  "seo": {
+    "titulo": "",
+    "descricao": ""
+  }
+}

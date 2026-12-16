@@ -1,0 +1,28 @@
+---
+interface Props { slug: string; rotina: any; nomesFunc: Record<string, string>; class?: string; destaque?: boolean }
+const { slug, rotina, nomesFunc, class: cls = '', destaque = false } = Astro.props;
+---
+<a href={`/rotinas/${slug}`} class:list={['cel rotina-card', destaque ? 'preta' : 'branca', cls]}>
+  <div class="topo-card">
+    <span class="indice muted">{rotina.quem}</span>
+    <h3 class="h3">{rotina.nome}</h3>
+    <p class="muted">{rotina.resumo}</p>
+  </div>
+  <div class="rodape-card">
+    <p class="usa">
+      {rotina.funcionalidades.filter(Boolean).map((f: string) => <span>{nomesFunc[f] ?? f}</span>)}
+    </p>
+    <span class="texto-link">Ver rotina</span>
+  </div>
+</a>
+<style>
+  .rotina-card { text-decoration: none; transition: border-color .15s, transform .15s; min-height: 240px; }
+  .rotina-card:hover { transform: translateY(-2px); border-color: var(--preto); }
+  .topo-card { display: grid; gap: 10px; }
+  .rodape-card { display: grid; gap: 16px; }
+  .usa { display: flex; flex-wrap: wrap; gap: 6px; }
+  .usa span { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--cinza-300); }
+  .preta .usa span { border-color: #ffffff2e; }
+  .texto-link { align-self: flex-start; justify-self: start; }
+  .preta:hover .texto-link { color: var(--preto); }
+</style>

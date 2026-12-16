@@ -1,0 +1,116 @@
+---
+import Base from '../../layouts/Base.astro';
+import TopoPagina from '../../components/TopoPagina.astro';
+import Midia from '../../components/Midia.astro';
+import Grafismo from '../../components/Grafismo.astro';
+import RotinaCard from '../../components/RotinaCard.astro';
+import ProximoLink from '../../components/ProximoLink.astro';
+import CtaBotao from '../../components/CtaBotao.astro';
+import { getSettings, getFuncionalidades, getRotinas } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const funcs = await getFuncionalidades();
+  return funcs.map((f) => ({ params: { slug: f.slug } }));
+}
+const settings = await getSettings();
+const funcs = await getFuncionalidades();
+const idx = funcs.findIndex((f) => f.slug === Astro.params.slug);
+const { slug, entry: f } = funcs[idx];
+const rotinas = (await getRotinas()).filter((r) => r.entry.funcionalidades.includes(slug));
+const nomesFunc = Object.fromEntries(funcs.map((x) => [x.slug, x.entry.nome]));
+const n2 = (i: number) => String(i + 1).padStart(2, '0');
+const temMidia = (m: any) => m && m.tipo !== 'nenhuma';
+const pares = [['s-7', 's-5'], ['s-5', 's-7']];
+const tamSeq = (i: number, n: number) => (i === n - 1 && n % 2 === 1 ? 's-12' : pares[Math.floor(i / 2) % 2][i % 2]);
+// recursos sem mídia são distribuídos em pares assimétricos; os com mídia ocupam a linha inteira
+const semMidia = f.recursos.filter((r) => !temMidia(r.midia));
+const tamRecurso = (r: (typeof f.recursos)[number]) => (temMidia(r.midia) ? 's-12 com-midia' : tamSeq(semMidia.indexOf(r), semMidia.length));
+const ant = idx > 0 ? { href: `/funcionalidades/${funcs[idx - 1].slug}`, nome: funcs[idx - 1].entry.nome } : null;
+const prox = idx < funcs.length - 1 ? { href: `/funcionalidades/${funcs[idx + 1].slug}`, nome: funcs[idx + 1].entry.nome } : null;
+---
+<Base titulo={f.seo.titulo || `${f.nome} — Utrip`} descricao={f.seo.descricao || f.resumo}>
+  <TopoPagina selo={`Funcionalidade · ${n2(idx)} / ${String(funcs.length).padStart(2, '0')}`} titulo={f.titulo || f.nome} subtitulo={f.subtitulo} />
+
+  <section class="secao cinza" style="padding-top: 64px">
+    <div class="container">
+      <div class="bento">
+        <div class="cel preta s-4 r-2 indice-cel">
+          <Grafismo tipo="arcos" class="idx-arcos" />
+          <p class="nome-grande">{f.nome}</p>
+          <ol class="lista-recursos">
+            {f.recursos.map((r, i) => <li><span class="indice">{n2(i)}</span>{r.titulo}</li>)}
+          </ol>
+        </div>
+        {temMidia(f.midia)
+          ? <div class="cel branca s-8 r-2 midia-cel"><Midia midia={f.midia} prioridade /></div>
+          : <div class="cel branca s-8 r-2 midia-cel sem"><Grafismo tipo="grade" class="sem-grade" /><p class="nome-gigante">{f.nome}</p></div>}
+
+        {f.recursos.map((r, i) => (
+          <div class:list={['cel recurso', i % 3 === 0 ? 'branca' : 'cinza-c', tamRecurso(r)]}>
+            <div class="rec-texto">
+              <span class="indice muted">{n2(i)}</span>
+              <h2 class="rec-titulo">{r.titulo}</h2>
+              <p class="muted">{r.texto}</p>
+            </div>
+            {temMidia(r.midia) && <div class="rec-midia"><Midia midia={r.midia} /></div>}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {rotinas.length > 0 && (
+    <section class="secao">
+      <div class="container">
+        <div class="cabecalho-secao">
+          <span class="selo">Nas rotinas do hotel</span>
+          <h2 class="h2">Onde {f.nome.toLowerCase()} entra<br />no dia a dia</h2>
+        </div>
+        <div class="bento">
+          {rotinas.map((r, i) => (
+            <RotinaCard slug={r.slug} rotina={r.entry} nomesFunc={nomesFunc} class={tamSeq(i, rotinas.length)} destaque={i === 0} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <ProximoLink anterior={ant} proximo={prox} rotulo="funcionalidade" />
+
+  <section class="secao escuro cta">
+    <Grafismo tipo="aneis" class="cta-aneis" />
+    <div class="container">
+      <h2 class="h2">Teste {f.nome.toLowerCase()}<br />no seu hotel.</h2>
+      <div class="botoes">
+        <CtaBotao cta={{ texto: 'Testar grátis', acao: 'trial' }} settings={settings} />
+        <CtaBotao cta={{ texto: 'Ver planos', acao: 'planos' }} settings={settings} variante="secundario" />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cinza-c { background: var(--cinza-100); }
+  .secao.cinza .cinza-c { background: #ebebeb; }
+  .indice-cel { min-height: 420px; }
+  .nome-grande { font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1; }
+  .lista-recursos { list-style: none; margin: 0; padding: 0; display: grid; }
+  .lista-recursos li { display: flex; gap: 14px; align-items: baseline; padding: 12px 0; border-top: 1px solid #ffffff24; font-weight: 600; }
+  .lista-recursos .indice { color: var(--amarelo); }
+  .secao :global(.idx-arcos) { width: 100%; height: 70%; right: 0; top: 0; color: #ffffff12; }
+  .midia-cel { justify-content: center; }
+  .midia-cel.sem { justify-content: flex-end; }
+  .secao :global(.sem-grade) { inset: 0; width: 100%; height: 100%; color: var(--cinza-300); }
+  .nome-gigante { font-size: clamp(3rem, 8vw, 7rem); font-weight: 800; letter-spacing: -0.06em; line-height: .9; }
+  .recurso { min-height: 200px; }
+  .rec-texto { display: grid; gap: 10px; max-width: 520px; }
+  .rec-titulo { font-size: clamp(1.4rem, 2.4vw, 2rem); letter-spacing: -0.04em; }
+  @media (min-width: 1001px) {
+    .com-midia { flex-direction: row; align-items: center; gap: 48px; }
+    .com-midia .rec-texto { flex: 1; }
+    .com-midia .rec-midia { flex: 1.4; }
+  }
+  .cta { overflow: hidden; }
+  .cta .container { position: relative; display: grid; gap: 28px; justify-items: start; }
+  .cta :global(.cta-aneis) { width: 520px; height: 520px; right: -100px; top: -120px; color: #ffffff14; }
+</style>

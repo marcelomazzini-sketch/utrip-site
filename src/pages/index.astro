@@ -5,7 +5,7 @@ import Midia from '../components/Midia.astro';
 import Grafismo from '../components/Grafismo.astro';
 import PlanosGrid from '../components/PlanosGrid.astro';
 import FaqLista from '../components/FaqLista.astro';
-import { reader, getSettings, tituloHtml } from '../lib/content';
+import { reader, getSettings, tituloHtml, getRotinasPorMomento } from '../lib/content';
 
 const settings = await getSettings();
 const h = await reader.singletons.home.readOrThrow();
@@ -22,6 +22,7 @@ const layoutModulos = ['s-7 r-2 mod-grande', 's-5 r-2 mod-alto', 's-8 r-2 mod-la
 const layoutPassos = ['s-7', 's-7', 's-12 passo-largo'];
 const pick = (arr: string[], i: number) => arr[i % arr.length];
 const destaqueNumero = h.numeros[0];
+const momentos = await getRotinasPorMomento();
 ---
 <Base titulo={h.seo.titulo} descricao={h.seo.descricao}>
   <!-- HERO -->
@@ -135,8 +136,35 @@ const destaqueNumero = h.numeros[0];
     </div>
   </section>
 
+  <!-- ROTINAS DO HOTEL -->
+  {momentos.length > 0 && (
+    <section class="secao cinza rotinas-home">
+      <div class="container">
+        <div class="cabecalho-secao">
+          <span class="selo">Rotinas do hotel</span>
+          <h2 class="h2">Um dia no hotel<br />com a Utrip.</h2>
+        </div>
+        <ol class="linha-dia">
+          {momentos.map((m, i) => (
+            <li class:list={['cel', i === 0 ? 'amarela' : 'branca']}>
+              {i === 0 && <Grafismo tipo="aneis" class="ld-aneis" />}
+              <div>
+                <strong class="numeral-m">{m.marca}</strong>
+                <p class="ld-rotulo">{m.rotulo}</p>
+              </div>
+              <ul>
+                {m.rotinas.map((r) => <li><a href={`/rotinas/${r.slug}`}>{r.entry.nome}</a></li>)}
+              </ul>
+            </li>
+          ))}
+        </ol>
+        <a href="/produto#rotinas" class="texto-link ld-link">Ver o dia completo</a>
+      </div>
+    </section>
+  )}
+
   <!-- COMO FUNCIONA -->
-  <section class="secao cinza passos">
+  <section class="secao passos">
     <div class="container">
       <div class="bento">
         <div class="cel vazia s-5 r-2">
@@ -295,6 +323,18 @@ const destaqueNumero = h.numeros[0];
   .frase { justify-content: flex-end; }
   .frase :global(.frase-arcos) { width: 100%; height: 100%; right: 0; top: 0; color: #0a0a0a26; }
   .frase-texto { font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1.02; }
+
+  /* rotinas na home */
+  .linha-dia { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 16px; }
+  .linha-dia > li { min-height: 320px; }
+  .ld-rotulo { margin-top: 8px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .linha-dia ul { list-style: none; margin: 0; padding: 0; display: grid; }
+  .linha-dia ul a { display: block; padding: 12px 0; border-top: 1px solid #0a0a0a1f; text-decoration: none; font-weight: 700; letter-spacing: -0.015em; transition: padding .15s; }
+  .linha-dia ul a:hover { padding-left: 8px; }
+  .rotinas-home :global(.ld-aneis) { width: 300px; height: 300px; right: -110px; top: -110px; color: #0a0a0a1f; }
+  .ld-link { margin-top: 32px; }
+  @media (max-width: 1000px) { .linha-dia { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px) { .linha-dia { grid-template-columns: 1fr; } .linha-dia > li { min-height: 0; } }
 
   /* passos */
   .passos :global(.passos-meio) { position: relative; width: 70%; height: auto; color: var(--cinza-300); margin-top: auto; }

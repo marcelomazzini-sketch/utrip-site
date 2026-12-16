@@ -1,0 +1,128 @@
+---
+import Base from '../../layouts/Base.astro';
+import TopoPagina from '../../components/TopoPagina.astro';
+import Midia from '../../components/Midia.astro';
+import Grafismo from '../../components/Grafismo.astro';
+import ProximoLink from '../../components/ProximoLink.astro';
+import CtaBotao from '../../components/CtaBotao.astro';
+import { getSettings, getFuncionalidades, getRotinas, momentoDe } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const rotinas = await getRotinas();
+  return rotinas.map((r) => ({ params: { slug: r.slug } }));
+}
+const settings = await getSettings();
+const rotinas = await getRotinas();
+const idx = rotinas.findIndex((r) => r.slug === Astro.params.slug);
+const { entry: r } = rotinas[idx];
+const m = momentoDe(r.momento);
+const funcs = await getFuncionalidades();
+const usadas = r.funcionalidades.map((s) => funcs.find((f) => f.slug === s)).filter((f): f is NonNullable<typeof f> => Boolean(f));
+const n2 = (i: number) => String(i + 1).padStart(2, '0');
+const temMidia = (x: any) => x && x.tipo !== 'nenhuma';
+const ant = idx > 0 ? { href: `/rotinas/${rotinas[idx - 1].slug}`, nome: rotinas[idx - 1].entry.nome } : null;
+const prox = idx < rotinas.length - 1 ? { href: `/rotinas/${rotinas[idx + 1].slug}`, nome: rotinas[idx + 1].entry.nome } : null;
+const tamUsada = (n: number, i: number) => (n === 1 ? 's-12' : n === 2 ? (i === 0 ? 's-7' : 's-5') : ['s-5', 's-4', 's-3'][i % 3]);
+---
+<Base titulo={r.seo.titulo || `${r.nome} — Rotinas Utrip`} descricao={r.seo.descricao || r.resumo}>
+  <TopoPagina selo={`Rotina · ${m.marca} · ${m.rotulo}`} titulo={r.titulo || r.nome} subtitulo={r.resumo}>
+    <p class="quem"><span class="indice">Quem faz</span>{r.quem}</p>
+  </TopoPagina>
+
+  <!-- ANTES / DEPOIS -->
+  <section class="secao cinza" style="padding-top: 64px">
+    <div class="container">
+      <div class="bento">
+        <div class="cel branca s-5 antes">
+          <span class="selo">Hoje</span>
+          <p class="frase-antes">{r.antes}</p>
+        </div>
+        <div class="cel amarela s-7 depois">
+          <Grafismo tipo="arcos" class="dep-arcos" />
+          <span class="selo selo-escuro">Com a Utrip</span>
+          <p class="frase-depois">{r.depois}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PASSO A PASSO -->
+  <section class="secao">
+    <div class="container">
+      <div class="cabecalho-secao"><span class="selo">Passo a passo</span><h2 class="h2">Como fica na prática</h2></div>
+      <div class="bento">
+        {r.passos.map((p, i) => (
+          <div class:list={['cel passo', i === 0 ? 'preta' : 'cinza-c', temMidia(p.midia) ? 's-8 r-2' : i % 2 === 0 ? 's-4' : 's-4']}>
+            <div class="passo-texto">
+              <span class:list={['numeral passo-num', i === 0 && 'amarelo']}>{i + 1}</span>
+              <h3 class="h3">{p.titulo}</h3>
+              <p class="muted">{p.texto}</p>
+            </div>
+            {temMidia(p.midia) && <div class="passo-midia"><Midia midia={p.midia} /></div>}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- FUNCIONALIDADES USADAS -->
+  {usadas.length > 0 && (
+    <section class="secao escuro usadas">
+      <Grafismo tipo="grade" class="us-grade" />
+      <div class="container">
+        <div class="cabecalho-secao"><span class="selo">Funcionalidades usadas</span><h2 class="h2">O que entra nessa rotina</h2></div>
+        <div class="bento">
+          {usadas.map((f, i) => (
+            <a href={`/funcionalidades/${f.slug}`} class:list={['cel grafite usada', tamUsada(usadas.length, i)]}>
+              <span class="indice muted">{n2(i)}</span>
+              <div class="stack" style="--gap:10px">
+                <p class="usada-nome">{f.entry.nome}</p>
+                <p class="muted">{f.entry.resumo}</p>
+              </div>
+              <span class="texto-link">Ver funcionalidade</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <ProximoLink anterior={ant} proximo={prox} rotulo="no dia" />
+
+  <section class="secao cinza cta">
+    <Grafismo tipo="meio-circulo" class="cta-meio" />
+    <div class="container">
+      <h2 class="h2">Leve essa rotina<br />para o seu hotel.</h2>
+      <div class="botoes">
+        <CtaBotao cta={{ texto: 'Testar grátis', acao: 'trial' }} settings={settings} />
+        <a class="btn btn-secundario" href="/produto#rotinas">Ver o dia completo</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .quem { display: flex; gap: 14px; align-items: baseline; font-weight: 700; font-size: 18px; }
+  .quem .indice { color: var(--cinza-500); text-transform: uppercase; }
+  .cinza-c { background: var(--cinza-100); }
+  .antes, .depois { min-height: 280px; }
+  .frase-antes { font-size: clamp(1.2rem, 1.8vw, 1.5rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.35; color: var(--cinza-500); text-decoration: line-through; text-decoration-color: var(--cinza-300); text-decoration-thickness: 2px; }
+  .frase-depois { font-size: clamp(1.6rem, 2.8vw, 2.4rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1.08; }
+  .selo-escuro { color: var(--preto); }
+  .selo-escuro::before { background: var(--preto); }
+  .secao :global(.dep-arcos) { width: 60%; height: 100%; right: 0; top: 0; color: #0a0a0a1f; }
+  .passo { min-height: 260px; }
+  .passo-texto { display: grid; gap: 10px; }
+  .passo-num.amarelo { color: var(--amarelo); }
+  .passo-midia { max-width: 640px; }
+  .usadas { overflow: hidden; }
+  .usadas :global(.us-grade) { inset: 0; width: 100%; height: 100%; color: #ffffff0a; }
+  .usada { text-decoration: none; min-height: 220px; transition: transform .15s; }
+  .usada:hover { transform: translateY(-2px); }
+  .usada:hover .texto-link { color: var(--preto); }
+  .usada .texto-link { align-self: flex-start; }
+  .usada-nome { font-size: clamp(1.6rem, 2.6vw, 2.2rem); font-weight: 800; letter-spacing: -0.045em; }
+  .cta { overflow: hidden; }
+  .cta .container { position: relative; display: grid; gap: 28px; justify-items: start; }
+  .cta :global(.cta-meio) { width: min(520px, 50vw); height: auto; right: -40px; bottom: 0; color: var(--cinza-300); }
+</style>

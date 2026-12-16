@@ -1,0 +1,59 @@
+{
+  "nome": "Vendas diretas",
+  "ordem": 1,
+  "resumo": "Motor de reservas no site, no Instagram e no WhatsApp.",
+  "titulo": "Seu hotel vendendo direto,\nem todos os canais.",
+  "subtitulo": "Reservas sem intermediário, com tarifas e disponibilidade em tempo real.",
+  "midia": {
+    "tipo": "browser",
+    "imagem": null,
+    "videoUrl": null,
+    "legenda": "Motor de reservas"
+  },
+  "recursos": [
+    {
+      "titulo": "Motor de reservas",
+      "texto": "Reserva em poucos passos, no site do hotel.",
+      "midia": {
+        "tipo": "browser",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": "Busca e seleção de quartos"
+      }
+    },
+    {
+      "titulo": "Link de reserva",
+      "texto": "Um link para usar na bio do Instagram, no WhatsApp e no Google.",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    },
+    {
+      "titulo": "Cupons e promoções",
+      "texto": "Tarifas especiais por data, estadia mínima ou campanha.",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    },
+    {
+      "titulo": "Pensado para o celular",
+      "texto": "A maior parte das reservas começa no telefone do hóspede.",
+      "midia": {
+        "tipo": "phone",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": "Reserva no celular"
+      }
+    }
+  ],
+  "seo": {
+    "titulo": "",
+    "descricao": ""
+  }
+}

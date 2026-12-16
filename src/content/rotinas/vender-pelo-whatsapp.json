@@ -1,0 +1,50 @@
+{
+  "nome": "Vender pelo WhatsApp",
+  "momento": "dia",
+  "ordem": 1,
+  "quem": "Reservas e recepção",
+  "resumo": "Responda, envie o link e receba sem sair da conversa.",
+  "titulo": "Do “tem vaga?”\nà reserva paga.",
+  "antes": "Responder disponibilidade à mão, passar dados bancários e conferir o comprovante depois.",
+  "depois": "Você envia o link de reserva ou de pagamento e a confirmação chega sozinha.",
+  "passos": [
+    {
+      "titulo": "Envie o link de reserva",
+      "texto": "O hóspede escolhe datas e quarto com tarifas atualizadas.",
+      "midia": {
+        "tipo": "phone",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": "Link de reserva no WhatsApp"
+      }
+    },
+    {
+      "titulo": "Ou cobre com link de pagamento",
+      "texto": "Para reservas negociadas na conversa.",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    },
+    {
+      "titulo": "Receba a confirmação",
+      "texto": "Pagamento aprovado, reserva confirmada e e-mail enviado ao hóspede.",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    }
+  ],
+  "funcionalidades": [
+    "vendas-diretas",
+    "pagamentos"
+  ],
+  "seo": {
+    "titulo": "",
+    "descricao": ""
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "nome": "Fechar o caixa",
+  "momento": "fim-dia",
+  "ordem": 1,
+  "quem": "Financeiro e recepção",
+  "resumo": "Recebimentos do dia já conferidos com as reservas.",
+  "titulo": "Fechamento do dia\nem minutos.",
+  "antes": "Cruzar extrato da maquininha, Pix e planilha de reservas para fechar o caixa.",
+  "depois": "Cada pagamento já chega ligado à reserva. O fechamento é só uma conferência.",
+  "passos": [
+    {
+      "titulo": "Veja o resumo do dia",
+      "texto": "Total recebido por forma de pagamento.",
+      "midia": {
+        "tipo": "browser",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": "Resumo de recebimentos"
+      }
+    },
+    {
+      "titulo": "Confira as exceções",
+      "texto": "Pagamentos pendentes, estornos e diferenças.",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    },
+    {
+      "titulo": "Exporte",
+      "texto": "Envie o relatório para o financeiro ou a contabilidade.",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    }
+  ],
+  "funcionalidades": [
+    "financeiro",
+    "pagamentos",
+    "dashboards"
+  ],
+  "seo": {
+    "titulo": "",
+    "descricao": ""
+  }
+}

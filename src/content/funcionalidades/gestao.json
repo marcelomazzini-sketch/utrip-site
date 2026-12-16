@@ -1,0 +1,59 @@
+{
+  "nome": "Gestão",
+  "ordem": 5,
+  "resumo": "Reservas, tarifas, disponibilidade, políticas e equipe.",
+  "titulo": "Controle da operação\nsem complicação.",
+  "subtitulo": "Tudo o que você configura uma vez e ajusta quando precisa.",
+  "midia": {
+    "tipo": "browser",
+    "imagem": null,
+    "videoUrl": null,
+    "legenda": "Gestão de reservas"
+  },
+  "recursos": [
+    {
+      "titulo": "Reservas",
+      "texto": "Busque, edite e acompanhe cada reserva.",
+      "midia": {
+        "tipo": "browser",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": "Lista de reservas"
+      }
+    },
+    {
+      "titulo": "Tarifas e disponibilidade",
+      "texto": "Ajuste preços e bloqueios por data e tipo de quarto.",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    },
+    {
+      "titulo": "Políticas",
+      "texto": "Cancelamento, pagamento e estadia mínima do seu jeito.",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    },
+    {
+      "titulo": "Usuários e permissões",
+      "texto": "Cada pessoa da equipe vê o que precisa.",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    }
+  ],
+  "seo": {
+    "titulo": "",
+    "descricao": ""
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "nome": "Começar o dia",
+  "momento": "manha",
+  "ordem": 1,
+  "quem": "Recepção e gerência",
+  "resumo": "Em uma tela, o que chegou durante a noite e o que vem hoje.",
+  "titulo": "Comece o dia sabendo\ntudo o que aconteceu.",
+  "antes": "Abrir e-mails, extratos e sistemas diferentes para descobrir quem reservou e quem já pagou.",
+  "depois": "O painel do dia mostra reservas novas, chegadas e pagamentos confirmados, já conciliados.",
+  "passos": [
+    {
+      "titulo": "Abra o painel do dia",
+      "texto": "Reservas feitas durante a noite, com status de pagamento.",
+      "midia": {
+        "tipo": "browser",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": "Painel do dia"
+      }
+    },
+    {
+      "titulo": "Confira as chegadas",
+      "texto": "Quem chega hoje, o que já foi pago e o que falta receber.",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    },
+    {
+      "titulo": "Resolva pendências",
+      "texto": "Envie um link de pagamento a quem ainda não pagou, com um clique.",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    }
+  ],
+  "funcionalidades": [
+    "dashboards",
+    "gestao",
+    "pagamentos"
+  ],
+  "seo": {
+    "titulo": "",
+    "descricao": ""
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "nome": "Financeiro",
+  "ordem": 3,
+  "resumo": "Recebimentos conciliados, repasses e extratos num só lugar.",
+  "titulo": "Financeiro em dia,\nsem planilha.",
+  "subtitulo": "Cada pagamento já chega ligado à sua reserva.",
+  "midia": {
+    "tipo": "browser",
+    "imagem": null,
+    "videoUrl": null,
+    "legenda": "Extrato de recebimentos"
+  },
+  "recursos": [
+    {
+      "titulo": "Conciliação automática",
+      "texto": "Pagamento e reserva conferidos sem trabalho manual.",
+      "midia": {
+        "tipo": "browser",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": "Conciliação"
+      }
+    },
+    {
+      "titulo": "Extrato de recebíveis",
+      "texto": "O que entrou, o que vai entrar e quando.",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    },
+    {
+      "titulo": "Repasses",
+      "texto": "Acompanhe prazos e valores repassados para a sua conta.",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    },
+    {
+      "titulo": "Exportação",
+      "texto": "Relatórios prontos para a contabilidade.",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    }
+  ],
+  "seo": {
+    "titulo": "",
+    "descricao": ""
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "nome": "Ajustar tarifas e promoções",
+  "momento": "dia",
+  "ordem": 2,
+  "quem": "Gerência e revenue",
+  "resumo": "Feriado, evento ou semana fraca: ajuste preços e crie ofertas em minutos.",
+  "titulo": "Preço certo\npara cada data.",
+  "antes": "Mudar tarifa em vários lugares e descobrir depois que algum canal ficou desatualizado.",
+  "depois": "Você ajusta tarifas, bloqueios e cupons em um lugar e o motor de reservas atualiza na hora.",
+  "passos": [
+    {
+      "titulo": "Escolha as datas",
+      "texto": "Feriados, eventos ou períodos de baixa.",
+      "midia": {
+        "tipo": "browser",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": "Calendário de tarifas"
+      }
+    },
+    {
+      "titulo": "Ajuste tarifa e regras",
+      "texto": "Preço, estadia mínima e disponibilidade.",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    },
+    {
+      "titulo": "Crie uma promoção",
+      "texto": "Cupom para campanha, newsletter ou parceiro.",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    }
+  ],
+  "funcionalidades": [
+    "gestao",
+    "vendas-diretas"
+  ],
+  "seo": {
+    "titulo": "",
+    "descricao": ""
+  }
+}

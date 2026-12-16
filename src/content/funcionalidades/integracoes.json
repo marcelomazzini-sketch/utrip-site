@@ -1,0 +1,59 @@
+{
+  "nome": "Integrações",
+  "ordem": 6,
+  "resumo": "Conecta com PMS, channel manager, Google e ferramentas de marketing.",
+  "titulo": "Conecta com o que\nvocê já usa.",
+  "subtitulo": "Lista provisória. Confirmar as integrações disponíveis.",
+  "midia": {
+    "tipo": "nenhuma",
+    "imagem": null,
+    "videoUrl": null,
+    "legenda": ""
+  },
+  "recursos": [
+    {
+      "titulo": "PMS",
+      "texto": "Reservas sincronizadas com o sistema do hotel.",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    },
+    {
+      "titulo": "Channel manager",
+      "texto": "Disponibilidade alinhada com os outros canais.",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    },
+    {
+      "titulo": "Google Hotel Ads",
+      "texto": "Apareça com preço direto na busca do Google.",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    },
+    {
+      "titulo": "Analytics e Pixel",
+      "texto": "Meça campanhas e conversões.",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    }
+  ],
+  "seo": {
+    "titulo": "",
+    "descricao": ""
+  }
+}
