@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import TopoPagina from '../components/TopoPagina.astro';
+import PlanosGrid from '../components/PlanosGrid.astro';
+import FaqLista from '../components/FaqLista.astro';
+import { reader, getSettings } from '../lib/content';
+const settings = await getSettings();
+const p = await reader.singletons.planos.readOrThrow();
+const faq = await reader.singletons.faq.readOrThrow();
+---
+<Base titulo={p.seo.titulo} descricao={p.seo.descricao}>
+  <TopoPagina selo="Planos e preços" titulo={p.titulo} subtitulo={p.subtitulo} centro />
+  <section class="secao cinza" style="padding-top: 72px">
+    <div class="container"><PlanosGrid settings={settings} /></div>
+  </section>
+  <section class="secao">
+    <div class="container grid-2" style="align-items:start">
+      <h2 class="h2">Dúvidas sobre<br />os planos</h2>
+      <FaqLista perguntas={faq.perguntas} />
+    </div>
+  </section>
+</Base>

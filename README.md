@@ -1,0 +1,77 @@
+# Site Utrip (v1)
+
+Site institucional e comercial do SaaS Utrip. Ele não tem área logada: **Entrar**, **Testar grátis**, **Contratar** e **Falar com vendas** são links de redirecionamento para o sistema, configurados no CMS.
+
+- **Site:** [Astro](https://astro.build), com páginas estáticas
+- **CMS:** [Keystatic](https://keystatic.com), que guarda o conteúdo como JSON/Markdoc dentro deste repositório
+- **Hospedagem:** Vercel, com um link de preview para cada Pull Request
+
+## Rodar localmente
+
+```bash
+npm install
+npm run dev
+```
+
+- Site: http://localhost:4321
+- CMS: http://localhost:4321/keystatic. Em modo local, as edições gravam direto nos arquivos de `src/content/`.
+
+## Estrutura
+
+```
+keystatic.config.ts      # schema do CMS: tudo o que é editável
+src/content/             # conteúdo (editado pelo CMS)
+  configuracoes.json     # links de redirecionamento, CTA do cabeçalho, rodapé, SEO padrão, GTM
+  home.json · produto.json · planos.json · faq.json · contato.json
+  legal/*.mdoc           # termos, privacidade, cookies
+src/pages/               # páginas: /, /produto, /planos, /faq, /contato, /legal/[slug]
+src/components/          # cabeçalho, rodapé, botões, molduras de mídia, planos, FAQ
+src/styles/global.css    # tokens visuais (cores, tipografia, botões)
+public/brand/            # logos (PNG oficiais + SVGs vetorizados)
+public/images/           # imagens enviadas pelo CMS
+```
+
+## Links de redirecionamento
+
+Os CTAs usam as URLs definidas em **CMS → Configurações e links**:
+
+| Ação | Comportamento |
+|---|---|
+| `login` | Link direto |
+| `trial` | Link direto |
+| `contratar` | Recebe `?plan=<slug>&billing=<mensal\|anual>` (o slug é definido em cada plano) |
+| `vendas` | Link direto (WhatsApp, agenda, formulário) |
+
+Se a opção **Repassar UTMs** estiver ligada, as UTMs da visita (`utm_*`, `gclid`, `fbclid`) ficam guardadas na sessão e são anexadas a todos os links externos.
+
+**Medição:** cada clique em CTA envia `cta_click` para o `dataLayer`, com `cta_evento` (`click_trial`, `click_login`, `click_vendas`, `click_contratar_<plano>`), `cta_plano` e `pagina`. Para ativar o GTM, informe o ID em Configurações.
+
+## Direção visual
+
+Estilo minimalista: preto `#0A0A0A`, cinzas (`#6B6B6B`, `#D9D9D9`, `#F4F4F4`) e amarelo `#FFD400`, que aparece **só em destaques**. A tipografia é Manrope, e os grafismos derivam do símbolo "U". Os tokens ficam em `src/styles/global.css`.
+
+Molduras de mídia (selecionáveis no CMS):
+- `browser`: print desktop em janela de navegador (PNG/WebP com largura ≥ 1600px)
+- `phone`: print mobile em moldura de celular
+- `video`: YouTube, Vimeo ou .mp4, com capa opcional. Só carrega depois do clique.
+- `image`: imagem livre
+
+Quando uma mídia ainda não tem imagem, aparece um placeholder quadriculado.
+
+## Publicar na Vercel (uma vez)
+
+1. Em vercel.com, use **Add New → Project** e importe `marcelomazzini-sketch/utrip-site`. O framework (Astro) é detectado automaticamente.
+2. Depois do deploy, cada push na `main` atualiza o site e cada PR ganha uma URL de preview para validação.
+
+## Editar conteúdo online (CMS no modo GitHub)
+
+Em produção, o CMS grava no GitHub: cada edição vira um commit numa branch `conteudo/...`, que é revisada por Pull Request e tem preview na Vercel.
+
+1. Rode localmente com `PUBLIC_KEYSTATIC_STORAGE=github npm run dev` e acesse `/keystatic`. O assistente cria o **GitHub App** e gera um `.env` com as chaves.
+2. Copie essas variáveis, junto com `PUBLIC_KEYSTATIC_STORAGE=github`, para **Vercel → Settings → Environment Variables**.
+3. No GitHub App criado, adicione a callback de produção: `https://SEU-DOMINIO/api/keystatic/github/oauth/callback`.
+4. Quem for editar precisa ter acesso de escrita ao repositório.
+
+## Pendências de conteúdo
+
+Os números, preços, depoimentos, logos de clientes, integrações e textos legais são **provisórios**, servem para validar o layout e estão marcados como "00", "000" ou "a definir". Para a lista de decisões em aberto, veja o planejamento no projeto.

@@ -1,0 +1,69 @@
+---
+import Logo from './Logo.astro';
+import Simbolo from './Simbolo.astro';
+import { ctaHref, reader, type Settings } from '../lib/content';
+interface Props { settings: Settings }
+const { settings } = Astro.props;
+const legais = await reader.collections.legal.all();
+const r = settings.rodape;
+const ano = new Date().getFullYear();
+---
+<footer class="rodape escuro">
+  <Simbolo class="rodape-grafismo" />
+  <div class="container">
+    <div class="topo">
+      <div class="sobre">
+        <Logo class="logo" />
+        <p class="muted">{r.descricao}</p>
+      </div>
+      <div class="colunas">
+        <div>
+          <h2>Produto</h2>
+          <ul>
+            <li><a href="/produto">Funcionalidades</a></li>
+            <li><a href="/planos">Planos e preços</a></li>
+            <li><a href="/faq">Dúvidas frequentes</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Acesso</h2>
+          <ul>
+            <li><a href={ctaHref(settings, 'login').href} data-externo data-evento="click_login" data-acao="login">{settings.textoEntrar}</a></li>
+            <li><a href={ctaHref(settings, 'trial').href} data-externo data-evento="click_trial" data-acao="trial">Testar grátis</a></li>
+            <li><a href={ctaHref(settings, 'vendas').href} data-externo data-evento="click_vendas" data-acao="vendas">Falar com vendas</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Contato</h2>
+          <ul>
+            {r.email && <li><a href={`mailto:${r.email}`}>{r.email}</a></li>}
+            {r.instagram && <li><a href={r.instagram} rel="noopener" target="_blank">Instagram</a></li>}
+            {r.linkedin && <li><a href={r.linkedin} rel="noopener" target="_blank">LinkedIn</a></li>}
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="base">
+      <span>© {ano} {settings.nomeProduto}. Todos os direitos reservados.</span>
+      <ul>
+        {legais.map((l) => <li><a href={`/legal/${l.slug}`}>{l.entry.titulo}</a></li>)}
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .rodape { position: relative; overflow: hidden; padding: 96px 0 40px; }
+  .rodape :global(.rodape-grafismo) { position: absolute; width: 520px; right: -120px; bottom: -200px; color: #ffffff08; pointer-events: none; }
+  .topo { display: grid; gap: 56px; grid-template-columns: 1fr; padding-bottom: 64px; border-bottom: 1px solid #ffffff1a; }
+  @media (min-width: 900px) { .topo { grid-template-columns: 1.1fr 2fr; } }
+  .sobre { display: grid; gap: 20px; align-content: start; max-width: 340px; }
+  .sobre :global(.logo) { height: 32px; width: auto; color: var(--branco); }
+  .colunas { display: grid; gap: 40px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+  h2 { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8a8a8a; margin-bottom: 18px; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  a { text-decoration: none; color: #d4d4d4; transition: color .15s; }
+  a:hover { color: var(--amarelo); }
+  .base { display: flex; flex-wrap: wrap; gap: 16px 32px; justify-content: space-between; padding-top: 28px; font-size: 14px; color: #8a8a8a; }
+  .base ul { display: flex; flex-wrap: wrap; gap: 24px; }
+</style>

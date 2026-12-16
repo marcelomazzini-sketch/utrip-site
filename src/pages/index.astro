@@ -1,0 +1,263 @@
+---
+import Base from '../layouts/Base.astro';
+import CtaBotao from '../components/CtaBotao.astro';
+import Midia from '../components/Midia.astro';
+import Simbolo from '../components/Simbolo.astro';
+import PlanosGrid from '../components/PlanosGrid.astro';
+import FaqLista from '../components/FaqLista.astro';
+import { reader, getSettings, tituloHtml } from '../lib/content';
+
+const settings = await getSettings();
+const h = await reader.singletons.home.readOrThrow();
+const faq = await reader.singletons.faq.readOrThrow();
+const planos = await reader.singletons.planos.readOrThrow();
+const faqHome = faq.perguntas.filter((q) => q.naHome);
+const br = (t: string) => tituloHtml(t);
+---
+<Base titulo={h.seo.titulo} descricao={h.seo.descricao}>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-grafismo" aria-hidden="true"><Simbolo /></div>
+    <div class="container">
+      <div class="hero-texto">
+        {h.hero.selo && <span class="selo">{h.hero.selo}</span>}
+        <h1 class="display" set:html={tituloHtml(h.hero.titulo, h.hero.destaque)} />
+        <div class="hero-rodape">
+          <p class="lead">{h.hero.subtitulo}</p>
+          <div class="stack" style="--gap:14px">
+            <div class="botoes">
+              <CtaBotao cta={h.hero.ctaPrimario} settings={settings} seta />
+              <CtaBotao cta={h.hero.ctaSecundario} settings={settings} variante="secundario" />
+            </div>
+            {h.hero.nota && <p class="nota muted">{h.hero.nota}</p>}
+          </div>
+        </div>
+      </div>
+      <div class="hero-midia">
+        <Midia midia={h.hero.midia} prioridade />
+      </div>
+    </div>
+  </section>
+
+  <!-- NÚMEROS -->
+  {h.numeros.length > 0 && (
+    <section class="numeros">
+      <div class="container">
+        <dl>
+          {h.numeros.map((n) => (
+            <div><dt>{n.rotulo}</dt><dd>{n.valor}</dd></div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  )}
+
+  <!-- CLIENTES -->
+  <section class="clientes">
+    <div class="container">
+      <p class="selo">{h.clientes.titulo}</p>
+      <ul>
+        {h.clientes.logos.length > 0
+          ? h.clientes.logos.map((l) => <li>{l.logo ? <img src={l.logo} alt={l.nome} loading="lazy" /> : <span>{l.nome}</span>}</li>)
+          : Array.from({ length: 6 }).map(() => <li class="vazio"><span>Logo cliente</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- PROBLEMA -->
+  <section class="secao escuro problema">
+    <div class="container">
+      <h2 class="h2" set:html={br(h.problema.titulo)} />
+      <ol>
+        {h.problema.itens.map((i, idx) => (
+          <li>
+            <span class="num">{String(idx + 1).padStart(2, '0')}</span>
+            <h3 class="h3">{i.titulo}</h3>
+            <p class="muted">{i.texto}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- SOLUÇÃO -->
+  <section class="secao solucao" id="solucao">
+    <div class="container">
+      <div class="cabecalho-secao">
+        {h.solucao.selo && <span class="selo">{h.solucao.selo}</span>}
+        <h2 class="h2" set:html={br(h.solucao.titulo)} />
+        <p class="lead">{h.solucao.texto}</p>
+      </div>
+      <div class="modulos">
+        {h.solucao.modulos.map((m, idx) => (
+          <article class:list={['grid-2 modulo', idx % 2 === 1 && 'invertido']}>
+            <div class="stack">
+              <span class="num-modulo">{String(idx + 1).padStart(2, '0')}</span>
+              <h3 class="h2 titulo-modulo">{m.nome}</h3>
+              <p class="lead">{m.texto}</p>
+              <a href="/produto" class="link-seta">Saiba mais <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="modulo-midia"><Midia midia={m.midia} /></div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- COMO FUNCIONA -->
+  <section class="secao cinza passos">
+    <div class="container">
+      <div class="cabecalho-secao"><h2 class="h2">{h.passos.titulo}</h2></div>
+      <ol>
+        {h.passos.itens.map((p, idx) => (
+          <li>
+            <span class="num-passo">{idx + 1}</span>
+            <h3 class="h3">{p.titulo}</h3>
+            <p class="muted">{p.texto}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- DEMO -->
+  <section class="secao escuro demo">
+    <div class="container">
+      <div class="cabecalho-secao centro">
+        <h2 class="h2">{h.demo.titulo}</h2>
+        <p class="lead">{h.demo.texto}</p>
+      </div>
+      <Midia midia={h.demo.midia} />
+    </div>
+  </section>
+
+  <!-- DEPOIMENTOS -->
+  {h.depoimentos.length > 0 && (
+    <section class="secao depoimentos">
+      <div class="container">
+        <div class="grade-depo">
+          {h.depoimentos.map((d) => (
+            <figure>
+              <span class="aspas" aria-hidden="true">“</span>
+              <blockquote>{d.texto}</blockquote>
+              <figcaption>
+                {d.foto ? <img src={d.foto} alt="" /> : <span class="avatar" aria-hidden="true"><Simbolo /></span>}
+                <span><strong>{d.nome}</strong><small class="muted">{d.cargo}</small></span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- PLANOS -->
+  <section class="secao cinza" id="planos">
+    <div class="container">
+      <div class="cabecalho-secao centro">
+        <span class="selo">Planos</span>
+        <h2 class="h2" set:html={br(planos.titulo)} />
+        <p class="lead">{planos.subtitulo}</p>
+      </div>
+      <PlanosGrid settings={settings} />
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  {faqHome.length > 0 && (
+    <section class="secao">
+      <div class="container grid-2 faq-home">
+        <div class="stack">
+          <h2 class="h2">Dúvidas frequentes</h2>
+          <a href="/faq" class="link-seta">Ver todas <span aria-hidden="true">→</span></a>
+        </div>
+        <FaqLista perguntas={faqHome} />
+      </div>
+    </section>
+  )}
+
+  <!-- CTA FINAL -->
+  <section class="cta-final escuro">
+    <div class="cta-grafismo" aria-hidden="true"><Simbolo /></div>
+    <div class="container">
+      <h2 class="display" set:html={br(h.ctaFinal.titulo)} />
+      <p class="lead">{h.ctaFinal.texto}</p>
+      <div class="botoes">
+        <CtaBotao cta={h.ctaFinal.ctaPrimario} settings={settings} seta />
+        <CtaBotao cta={h.ctaFinal.ctaSecundario} settings={settings} variante="secundario" />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* hero */
+  .hero { position: relative; overflow: hidden; padding: clamp(56px, 9vw, 120px) 0 0; }
+  .hero-grafismo { position: absolute; top: -8%; right: -14%; width: min(760px, 70vw); color: var(--cinza-100); pointer-events: none; }
+  .hero-texto { position: relative; display: grid; gap: 28px; }
+  .hero-texto .display { max-width: 11ch; }
+  .hero-rodape { display: grid; gap: 32px; align-items: end; }
+  @media (min-width: 960px) { .hero-rodape { grid-template-columns: 1.1fr 1fr; } .hero-rodape .stack { justify-self: end; } }
+  .nota { font-size: 14px; }
+  .hero-midia { position: relative; margin-top: clamp(56px, 7vw, 96px); padding-bottom: clamp(56px, 7vw, 96px); }
+  .hero-midia::before { content: ''; position: absolute; left: 50%; bottom: 0; width: 100vw; height: 45%; transform: translateX(-50%); background: var(--preto); z-index: -1; }
+  .hero-midia::after { content: ''; position: absolute; width: 120px; height: 120px; left: -40px; top: -40px; border-radius: 50% 50% 50% 8px; background: var(--amarelo); z-index: -1; }
+  .hero-midia { isolation: isolate; }
+
+  /* números */
+  .numeros { background: var(--preto); color: var(--branco); padding: 0 0 clamp(56px, 7vw, 88px); }
+  .numeros dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 32px; }
+  .numeros div { display: flex; flex-direction: column-reverse; gap: 6px; padding-left: 20px; border-left: 2px solid #ffffff26; }
+  .numeros dd { margin: 0; font-size: clamp(2.2rem, 4vw, 3.2rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+  .numeros dt { color: #a3a3a3; font-size: 15px; }
+
+  /* clientes */
+  .clientes { padding: 56px 0; border-bottom: 1px solid var(--cinza-300); }
+  .clientes .container { display: grid; gap: 28px; justify-items: center; }
+  .clientes ul { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 20px; }
+  .clientes li { height: 56px; display: grid; place-items: center; filter: grayscale(1); opacity: .7; }
+  .clientes li img { max-height: 40px; width: auto; }
+  .clientes li.vazio { border: 1.5px dashed var(--cinza-300); border-radius: var(--raio-s); font-size: 13px; font-weight: 600; color: var(--cinza-500); }
+
+  /* problema */
+  .problema ol { list-style: none; padding: 0; margin: clamp(48px, 6vw, 80px) 0 0; display: grid; gap: 40px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .problema li { display: grid; gap: 14px; padding-top: 24px; border-top: 1px solid #ffffff26; }
+  .num { font-size: 14px; font-weight: 700; color: var(--amarelo); }
+
+  /* solução */
+  .modulos { display: grid; gap: clamp(80px, 10vw, 140px); }
+  .modulo .stack { --gap: 20px; }
+  .titulo-modulo { font-size: clamp(1.8rem, 3.4vw, 2.8rem); }
+  .num-modulo { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--cinza-100); font-weight: 800; font-size: 14px; }
+  @media (min-width: 900px) { .modulo.invertido > .stack { order: 2; } }
+  .modulo-midia { position: relative; }
+  .link-seta { display: inline-flex; gap: 8px; font-weight: 700; text-decoration: none; border-bottom: 2px solid var(--amarelo); padding-bottom: 2px; }
+  .link-seta span { transition: transform .15s; }
+  .link-seta:hover span { transform: translateX(4px); }
+
+  /* passos */
+  .passos ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); counter-reset: p; }
+  .passos li { position: relative; display: grid; gap: 12px; padding: 32px; border-radius: var(--raio-l); background: var(--branco); }
+  .num-passo { width: 56px; height: 56px; display: grid; place-items: center; margin-bottom: 12px; border-radius: 50% 50% 50% 10px; background: var(--preto); color: var(--branco); font-weight: 800; font-size: 20px; }
+  .passos li:first-child .num-passo { background: var(--amarelo); color: var(--preto); }
+
+  /* depoimentos */
+  .grade-depo { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+  .grade-depo figure { margin: 0; display: grid; gap: 28px; align-content: space-between; padding: clamp(32px, 4vw, 48px); border: 1px solid var(--cinza-300); border-radius: var(--raio-l); }
+  .aspas { font-size: 72px; line-height: .6; font-weight: 800; color: var(--amarelo); height: 30px; }
+  blockquote { margin: 0; font-size: clamp(1.15rem, 1.8vw, 1.4rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.4; }
+  figcaption { display: flex; gap: 14px; align-items: center; }
+  figcaption img, .avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+  .avatar { display: grid; place-items: center; background: var(--cinza-100); color: var(--cinza-300); padding: 12px; }
+  figcaption > span:last-child { display: grid; }
+  figcaption small { font-size: 14px; }
+
+  /* faq */
+  .faq-home { align-items: start; }
+
+  /* cta final */
+  .cta-final { position: relative; overflow: hidden; padding: clamp(96px, 14vw, 180px) 0; }
+  .cta-final .container { position: relative; display: grid; gap: 28px; justify-items: start; }
+  .cta-grafismo { position: absolute; right: -6%; top: 50%; width: min(620px, 60vw); transform: translateY(-50%); color: var(--grafite); }
+  .cta-grafismo::after { content: ''; position: absolute; right: 18%; top: 8%; width: 64px; height: 64px; border-radius: 50%; background: var(--amarelo); }
+</style>

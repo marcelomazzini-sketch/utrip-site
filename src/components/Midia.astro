@@ -1,0 +1,116 @@
+---
+import Simbolo from './Simbolo.astro';
+interface Midia { tipo: string; imagem: string | null; videoUrl: string | null; legenda: string }
+interface Props { midia?: Midia | null; prioridade?: boolean; class?: string }
+const { midia, prioridade = false, class: cls = '' } = Astro.props;
+if (!midia) return;
+const { tipo, imagem, videoUrl, legenda } = midia;
+
+function embed(url: string | null) {
+  if (!url) return null;
+  const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([\w-]{6,})/);
+  if (yt) return { tipo: 'iframe', src: `https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1&rel=0` };
+  const vm = url.match(/vimeo\.com\/(\d+)/);
+  if (vm) return { tipo: 'iframe', src: `https://player.vimeo.com/video/${vm[1]}?autoplay=1` };
+  return { tipo: 'mp4', src: url };
+}
+const video = tipo === 'video' ? embed(videoUrl) : null;
+const loading = prioridade ? 'eager' : 'lazy';
+const rotuloVazio = tipo === 'video' ? 'Espaço para vídeo' : tipo === 'phone' ? 'Espaço para print mobile' : 'Espaço para print do sistema';
+---
+{tipo === 'browser' && (
+  <figure class:list={['moldura-browser', cls]}>
+    <div class="barra" aria-hidden="true"><span></span><span></span><span></span><i></i></div>
+    {imagem
+      ? <img src={imagem} alt={legenda} loading={loading} />
+      : <div class="vazio"><Simbolo class="vazio-simbolo" /><span>{rotuloVazio}</span><small>{legenda}</small></div>}
+  </figure>
+)}
+{tipo === 'phone' && (
+  <figure class:list={['moldura-phone', cls]}>
+    {imagem
+      ? <img src={imagem} alt={legenda} loading={loading} />
+      : <div class="vazio"><Simbolo class="vazio-simbolo" /><span>{rotuloVazio}</span><small>{legenda}</small></div>}
+  </figure>
+)}
+{tipo === 'image' && (
+  <figure class:list={['moldura-imagem', cls]}>
+    {imagem ? <img src={imagem} alt={legenda} loading={loading} /> : <div class="vazio"><span>Espaço para imagem</span><small>{legenda}</small></div>}
+  </figure>
+)}
+{tipo === 'video' && (
+  <figure class:list={['moldura-video', cls]} data-video={video ? JSON.stringify(video) : undefined}>
+    {imagem && <img src={imagem} alt="" loading={loading} class="capa" />}
+    {!imagem && <Simbolo class="video-grafismo" />}
+    <button type="button" class="play" aria-label={`Reproduzir: ${legenda || 'vídeo'}`} disabled={!video}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
+    </button>
+    {!video && <span class="video-rotulo">{rotuloVazio}</span>}
+    {legenda && <figcaption class="sr-only">{legenda}</figcaption>}
+  </figure>
+)}
+
+<style>
+  figure { margin: 0; }
+  .moldura-browser {
+    background: var(--branco); border: 1px solid var(--cinza-300); border-radius: var(--raio-m);
+    overflow: hidden; box-shadow: 0 40px 80px -40px rgb(0 0 0 / .25);
+  }
+  .barra { display: flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px; border-bottom: 1px solid var(--cinza-300); background: var(--branco); }
+  .barra span { width: 10px; height: 10px; border-radius: 50%; background: var(--cinza-300); }
+  .barra i { flex: 1; height: 20px; margin-left: 18px; max-width: 320px; border-radius: 6px; background: var(--cinza-100); }
+  .moldura-browser img { width: 100%; height: auto; }
+  .moldura-browser .vazio { aspect-ratio: 16 / 10; }
+
+  .moldura-phone {
+    width: min(300px, 80%); margin-inline: auto; aspect-ratio: 9 / 19.5;
+    border: 10px solid var(--preto); border-radius: 44px; overflow: hidden; background: var(--branco);
+    box-shadow: 0 40px 80px -40px rgb(0 0 0 / .35);
+  }
+  .moldura-phone img { width: 100%; height: 100%; object-fit: cover; }
+  .moldura-phone .vazio { height: 100%; }
+
+  .moldura-imagem { border-radius: var(--raio-m); overflow: hidden; }
+  .moldura-imagem .vazio { aspect-ratio: 4 / 3; }
+
+  .vazio {
+    display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; padding: 24px;
+    color: var(--cinza-500); font-weight: 600; font-size: 15px;
+    background-color: var(--cinza-100);
+    background-image: linear-gradient(var(--cinza-300) 1px, transparent 1px), linear-gradient(90deg, var(--cinza-300) 1px, transparent 1px);
+    background-size: 32px 32px; background-position: -1px -1px;
+  }
+  .vazio small { font-weight: 500; font-size: 13px; opacity: .8; }
+  .vazio :global(.vazio-simbolo) { width: 36px; height: 36px; color: var(--cinza-300); }
+
+  .moldura-video {
+    position: relative; aspect-ratio: 16 / 9; border-radius: var(--raio-l); overflow: hidden;
+    background: var(--grafite); display: grid; place-items: center; isolation: isolate;
+  }
+  .moldura-video .capa { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+  .moldura-video :global(.video-grafismo) { position: absolute; width: 46%; right: -6%; bottom: -22%; color: #ffffff0d; z-index: -1; }
+  .play {
+    width: 88px; height: 88px; border-radius: 50%; border: 0; cursor: pointer;
+    background: var(--amarelo); color: var(--preto); display: grid; place-items: center;
+    transition: transform .2s ease; box-shadow: 0 0 0 14px rgb(255 212 0 / .18);
+  }
+  .play svg { width: 34px; margin-left: 4px; }
+  .play:hover:not(:disabled) { transform: scale(1.07); }
+  .play:disabled { cursor: default; }
+  .video-rotulo { position: absolute; bottom: 22px; left: 0; right: 0; text-align: center; color: #8a8a8a; font-size: 14px; font-weight: 600; }
+  .moldura-video :global(iframe), .moldura-video :global(video) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-video]').forEach((fig) => {
+    fig.querySelector('.play')?.addEventListener('click', () => {
+      const v = JSON.parse(fig.dataset.video!);
+      const el = v.tipo === 'iframe' ? document.createElement('iframe') : document.createElement('video');
+      if (el instanceof HTMLIFrameElement) { el.allow = 'autoplay; fullscreen; picture-in-picture'; el.allowFullscreen = true; }
+      if (el instanceof HTMLVideoElement) { el.controls = true; el.autoplay = true; el.playsInline = true; }
+      el.src = v.src;
+      fig.replaceChildren(el);
+      (window as any).dataLayer?.push({ event: 'video_play', video_src: v.src });
+    });
+  });
+</script>

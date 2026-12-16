@@ -1,0 +1,7 @@
+---
+import svg from '../../public/brand/utrip-logo.svg?raw';
+interface Props { class?: string }
+const { class: cls = '' } = Astro.props;
+const html = svg.replace('<svg ', `<svg class="${cls}" role="img" aria-label="Utrip" `);
+---
+<Fragment set:html={html} />

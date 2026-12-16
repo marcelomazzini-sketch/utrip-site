@@ -1,0 +1,25 @@
+---
+import Simbolo from './Simbolo.astro';
+import { tituloHtml } from '../lib/content';
+interface Props { selo?: string | null; titulo: string; subtitulo?: string | null; centro?: boolean }
+const { selo, titulo, subtitulo, centro = false } = Astro.props;
+---
+<section class:list={['topo', centro && 'centro']}>
+  <div class="grafismo" aria-hidden="true"><Simbolo /></div>
+  <div class="container">
+    <div class="texto">
+      {selo && <span class="selo">{selo}</span>}
+      <h1 class="h1" set:html={tituloHtml(titulo)} />
+      {subtitulo && <p class="lead">{subtitulo}</p>}
+      <slot />
+    </div>
+  </div>
+</section>
+<style>
+  .topo { position: relative; overflow: hidden; padding: clamp(64px, 10vw, 128px) 0 clamp(48px, 7vw, 88px); }
+  .grafismo { position: absolute; width: min(520px, 55vw); right: -8%; top: -30%; color: var(--cinza-100); pointer-events: none; }
+  .texto { position: relative; display: grid; gap: 24px; max-width: 860px; }
+  .centro .texto { margin: 0 auto; text-align: center; justify-items: center; }
+  .centro .grafismo { right: auto; left: -12%; }
+  .h1 { font-size: clamp(2.4rem, 5.6vw, 4.6rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1; }
+</style>

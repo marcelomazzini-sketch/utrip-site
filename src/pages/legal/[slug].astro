@@ -1,0 +1,21 @@
+---
+import Markdoc from '@markdoc/markdoc';
+import Base from '../../layouts/Base.astro';
+import TopoPagina from '../../components/TopoPagina.astro';
+import { reader } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const slugs = await reader.collections.legal.list();
+  return slugs.map((slug) => ({ params: { slug } }));
+}
+const entry = await reader.collections.legal.readOrThrow(Astro.params.slug!);
+const { node } = await entry.conteudo();
+const html = Markdoc.renderers.html(Markdoc.transform(node));
+const data = entry.atualizadoEm ? new Date(entry.atualizadoEm + 'T12:00:00').toLocaleDateString('pt-BR') : null;
+---
+<Base titulo={`${entry.titulo} — Utrip`}>
+  <TopoPagina selo="Legal" titulo={entry.titulo} subtitulo={data ? `Atualizado em ${data}` : null} />
+  <section class="secao" style="padding-top: 0">
+    <div class="container"><div class="prosa" set:html={html} /></div>
+  </section>
+</Base>

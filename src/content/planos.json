@@ -1,0 +1,73 @@
+{
+  "seo": {
+    "titulo": "Planos e preços — Utrip",
+    "descricao": "Escolha o plano ideal para o seu hotel ou pousada."
+  },
+  "titulo": "Planos simples,\nsem surpresa",
+  "subtitulo": "Escolha o plano do tamanho do seu hotel. Troque quando quiser.",
+  "mostrarAnual": true,
+  "rotuloDescontoAnual": "2 meses grátis",
+  "planos": [
+    {
+      "nome": "Essencial",
+      "slug": "essencial",
+      "descricao": "Para pousadas e hotéis pequenos começarem a vender direto.",
+      "precoMensal": "000",
+      "precoAnual": "000",
+      "sufixo": "/mês",
+      "destaque": false,
+      "seloDestaque": "",
+      "recursos": [
+        "Motor de reservas",
+        "Utrippay",
+        "Até 00 quartos",
+        "Suporte por e-mail"
+      ],
+      "cta": {
+        "texto": "Contratar",
+        "acao": "contratar"
+      }
+    },
+    {
+      "nome": "Profissional",
+      "slug": "profissional",
+      "descricao": "Para hotéis que querem crescer as vendas diretas.",
+      "precoMensal": "000",
+      "precoAnual": "000",
+      "sufixo": "/mês",
+      "destaque": true,
+      "seloDestaque": "Mais escolhido",
+      "recursos": [
+        "Tudo do Essencial",
+        "Painel de gestão completo",
+        "Cupons e promoções",
+        "Suporte prioritário"
+      ],
+      "cta": {
+        "texto": "Contratar",
+        "acao": "contratar"
+      }
+    },
+    {
+      "nome": "Redes",
+      "slug": "redes",
+      "descricao": "Para grupos e redes com várias propriedades.",
+      "precoMensal": "Sob consulta",
+      "precoAnual": "Sob consulta",
+      "sufixo": "",
+      "destaque": false,
+      "seloDestaque": "",
+      "recursos": [
+        "Tudo do Profissional",
+        "Múltiplas propriedades",
+        "Integrações dedicadas",
+        "Gerente de conta"
+      ],
+      "cta": {
+        "texto": "Falar com vendas",
+        "acao": "vendas"
+      }
+    }
+  ],
+  "nota": "Valores provisórios para validação de layout. Taxas de pagamento à parte."
+}

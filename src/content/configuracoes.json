@@ -1,0 +1,26 @@
+{
+  "nomeProduto": "Utrip",
+  "links": {
+    "login": "https://app.utrip.com.br/login",
+    "trial": "https://app.utrip.com.br/cadastro",
+    "contratar": "https://app.utrip.com.br/assinar",
+    "vendas": "https://wa.me/5500000000000"
+  },
+  "repassarUtm": true,
+  "textoEntrar": "Entrar",
+  "ctaCabecalho": {
+    "texto": "Testar grátis",
+    "acao": "trial"
+  },
+  "rodape": {
+    "descricao": "Tecnologia para hotéis e pousadas venderem direto, receberem direto e cuidarem do que importa: o hóspede.",
+    "email": "contato@utrip.com.br",
+    "instagram": "https://instagram.com/",
+    "linkedin": "https://linkedin.com/"
+  },
+  "seoPadrao": {
+    "titulo": "Utrip — Venda direto. Receba direto.",
+    "descricao": "Motor de reservas e pagamentos integrados para hotéis e pousadas aumentarem as vendas diretas, por assinatura."
+  },
+  "gtmId": ""
+}

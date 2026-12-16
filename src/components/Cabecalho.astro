@@ -1,0 +1,73 @@
+---
+import Logo from './Logo.astro';
+import CtaBotao from './CtaBotao.astro';
+import { ctaHref, type Settings } from '../lib/content';
+interface Props { settings: Settings }
+const { settings } = Astro.props;
+const atual = Astro.url.pathname.replace(/\/$/, '') || '/';
+const nav = [
+  { href: '/produto', rotulo: 'Produto' },
+  { href: '/planos', rotulo: 'Planos' },
+  { href: '/faq', rotulo: 'Dúvidas' },
+  { href: '/contato', rotulo: 'Contato' },
+];
+const login = ctaHref(settings, 'login');
+---
+<header class="cabecalho">
+  <div class="container linha">
+    <a href="/" class="marca" aria-label="Utrip, página inicial"><Logo class="logo" /></a>
+    <nav aria-label="Principal" class="nav" id="menu">
+      <ul>
+        {nav.map((i) => <li><a href={i.href} aria-current={atual === i.href ? 'page' : undefined}>{i.rotulo}</a></li>)}
+      </ul>
+      <div class="acoes">
+        <a href={login.href} class="entrar" data-externo data-evento="click_login" data-acao="login">{settings.textoEntrar}</a>
+        <CtaBotao cta={settings.ctaCabecalho} settings={settings} tamanho="pequeno" />
+      </div>
+    </nav>
+    <button class="abrir" type="button" aria-expanded="false" aria-controls="menu">
+      <span class="sr-only">Menu</span><i></i><i></i>
+    </button>
+  </div>
+</header>
+
+<style>
+  .cabecalho { position: sticky; top: 0; z-index: 50; background: rgb(255 255 255 / .86); backdrop-filter: saturate(1.6) blur(14px); border-bottom: 1px solid transparent; transition: border-color .2s; }
+  .cabecalho.rolado { border-bottom-color: var(--cinza-300); }
+  .linha { display: flex; align-items: center; justify-content: space-between; height: 76px; gap: 24px; }
+  .marca { display: flex; }
+  .marca :global(.logo) { height: 30px; width: auto; }
+  .nav { display: flex; align-items: center; gap: 40px; }
+  .nav ul { display: flex; gap: 32px; list-style: none; margin: 0; padding: 0; }
+  .nav ul a, .entrar { text-decoration: none; font-weight: 600; font-size: 15px; color: var(--cinza-700); transition: color .15s; }
+  .nav ul a:hover, .entrar:hover, .nav ul a[aria-current] { color: var(--preto); }
+  .nav ul a[aria-current] { box-shadow: inset 0 -2px 0 var(--amarelo); }
+  .acoes { display: flex; align-items: center; gap: 22px; }
+  .abrir { display: none; }
+
+  @media (max-width: 900px) {
+    .abrir { display: grid; gap: 6px; width: 44px; height: 44px; place-content: center; background: none; border: 0; cursor: pointer; }
+    .abrir i { display: block; width: 22px; height: 2px; background: var(--preto); transition: transform .2s; }
+    .abrir[aria-expanded='true'] i:first-of-type { transform: translateY(4px) rotate(45deg); }
+    .abrir[aria-expanded='true'] i:last-of-type { transform: translateY(-4px) rotate(-45deg); }
+    .nav { display: none; position: absolute; top: 76px; left: 0; right: 0; background: var(--branco); flex-direction: column; align-items: stretch; gap: 24px; padding: 24px var(--gutter) 32px; border-bottom: 1px solid var(--cinza-300); }
+    .nav.aberto { display: flex; }
+    .nav ul { flex-direction: column; gap: 4px; }
+    .nav ul a { display: block; padding: 12px 0; font-size: 20px; color: var(--preto); }
+    .acoes { flex-direction: column-reverse; align-items: stretch; gap: 16px; }
+    .entrar { text-align: center; }
+  }
+</style>
+
+<script>
+  const cab = document.querySelector('.cabecalho')!;
+  const btn = cab.querySelector<HTMLButtonElement>('.abrir')!;
+  const nav = cab.querySelector('.nav')!;
+  btn.addEventListener('click', () => {
+    const aberto = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', String(!aberto));
+    nav.classList.toggle('aberto', !aberto);
+  });
+  const onScroll = () => cab.classList.toggle('rolado', window.scrollY > 8);
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+</script>

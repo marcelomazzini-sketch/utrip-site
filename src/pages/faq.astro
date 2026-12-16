@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import TopoPagina from '../components/TopoPagina.astro';
+import FaqLista from '../components/FaqLista.astro';
+import CtaBotao from '../components/CtaBotao.astro';
+import { reader, getSettings } from '../lib/content';
+const settings = await getSettings();
+const f = await reader.singletons.faq.readOrThrow();
+---
+<Base titulo={f.seo.titulo} descricao={f.seo.descricao}>
+  <TopoPagina selo="Ajuda" titulo={f.titulo} />
+  <section class="secao" style="padding-top: 0">
+    <div class="container" style="max-width: 920px"><FaqLista perguntas={f.perguntas} /></div>
+  </section>
+  <section class="secao cinza">
+    <div class="container" style="display:grid;gap:24px;justify-items:center;text-align:center">
+      <h2 class="h2">Não encontrou sua resposta?</h2>
+      <CtaBotao cta={{ texto: 'Falar com vendas', acao: 'vendas' }} settings={settings} variante="escuro" seta />
+    </div>
+  </section>
+</Base>

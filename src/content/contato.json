@@ -1,0 +1,20 @@
+{
+  "seo": {
+    "titulo": "Fale com a Utrip",
+    "descricao": "Fale com o time comercial da Utrip."
+  },
+  "titulo": "Vamos conversar sobre\no seu hotel",
+  "texto": "Tem uma rede, várias propriedades ou quer entender o melhor plano? Nosso time responde rápido.",
+  "canais": [
+    {
+      "rotulo": "WhatsApp",
+      "valor": "(00) 00000-0000",
+      "url": "https://wa.me/5500000000000"
+    },
+    {
+      "rotulo": "E-mail",
+      "valor": "contato@utrip.com.br",
+      "url": "mailto:contato@utrip.com.br"
+    }
+  ]
+}

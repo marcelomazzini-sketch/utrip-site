@@ -1,0 +1,156 @@
+{
+  "seo": {
+    "titulo": "",
+    "descricao": ""
+  },
+  "hero": {
+    "selo": "Plataforma para meios de hospedagem",
+    "titulo": "Venda direto.\nReceba direto.",
+    "destaque": "direto.",
+    "subtitulo": "Motor de reservas, pagamentos e gestão das vendas diretas em uma só assinatura. Menos comissão, mais relacionamento com o seu hóspede.",
+    "ctaPrimario": {
+      "texto": "Testar grátis",
+      "acao": "trial"
+    },
+    "ctaSecundario": {
+      "texto": "Ver planos",
+      "acao": "planos"
+    },
+    "nota": "Sem fidelidade. Comece em minutos.",
+    "midia": {
+      "tipo": "browser",
+      "imagem": null,
+      "videoUrl": null,
+      "legenda": "Painel do sistema Utrip"
+    }
+  },
+  "numeros": [
+    {
+      "valor": "00+",
+      "rotulo": "hotéis e pousadas atendidos"
+    },
+    {
+      "valor": "R$ 00 mi",
+      "rotulo": "em reservas diretas processadas"
+    },
+    {
+      "valor": "00%",
+      "rotulo": "a menos em comissões, em média"
+    },
+    {
+      "valor": "24/7",
+      "rotulo": "reservas e pagamentos online"
+    }
+  ],
+  "clientes": {
+    "titulo": "Hotéis que já vendem direto com a Utrip",
+    "logos": []
+  },
+  "problema": {
+    "titulo": "Seu hotel trabalha.\nAs OTAs ficam com a margem.",
+    "itens": [
+      {
+        "titulo": "Comissões altas",
+        "texto": "Cada reserva intermediada leva uma fatia relevante da diária."
+      },
+      {
+        "titulo": "Hóspede distante",
+        "texto": "Os dados e o relacionamento ficam com quem intermediou a venda."
+      },
+      {
+        "titulo": "Conciliação manual",
+        "texto": "Pagamentos espalhados em vários parceiros viram horas de planilha."
+      }
+    ]
+  },
+  "solucao": {
+    "selo": "Tudo integrado",
+    "titulo": "Uma plataforma.\nVenda, pagamento e gestão.",
+    "texto": "As soluções da Utrip agora trabalham juntas, numa única assinatura.",
+    "modulos": [
+      {
+        "nome": "Motor de reservas",
+        "texto": "Reservas diretas no seu site, nas redes sociais e no WhatsApp, com tarifas e disponibilidade em tempo real.",
+        "midia": {
+          "tipo": "browser",
+          "imagem": null,
+          "videoUrl": null,
+          "legenda": "Motor de reservas"
+        }
+      },
+      {
+        "nome": "Utrippay",
+        "texto": "Meio de pagamento feito para a hotelaria. Pix, cartão e parcelamento, sem conciliação com terceiros.",
+        "midia": {
+          "tipo": "phone",
+          "imagem": null,
+          "videoUrl": null,
+          "legenda": "Checkout Utrippay no celular"
+        }
+      },
+      {
+        "nome": "Painel de gestão",
+        "texto": "Reservas, recebimentos e desempenho das vendas diretas num só lugar.",
+        "midia": {
+          "tipo": "browser",
+          "imagem": null,
+          "videoUrl": null,
+          "legenda": "Painel de gestão"
+        }
+      }
+    ]
+  },
+  "passos": {
+    "titulo": "Do cadastro à primeira reserva direta",
+    "itens": [
+      {
+        "titulo": "Crie sua conta",
+        "texto": "Cadastre o hotel, quartos e tarifas."
+      },
+      {
+        "titulo": "Conecte seus canais",
+        "texto": "Coloque o motor no site, Instagram e WhatsApp."
+      },
+      {
+        "titulo": "Venda e receba",
+        "texto": "Reservas e pagamentos caem direto no seu painel."
+      }
+    ]
+  },
+  "demo": {
+    "titulo": "Veja a Utrip funcionando",
+    "texto": "Uma demonstração rápida do caminho do hóspede, da busca ao pagamento.",
+    "midia": {
+      "tipo": "video",
+      "imagem": null,
+      "videoUrl": null,
+      "legenda": "Demonstração da plataforma"
+    }
+  },
+  "depoimentos": [
+    {
+      "texto": "Espaço para depoimento real de cliente. Curto, específico e com um resultado concreto.",
+      "nome": "Nome do cliente",
+      "cargo": "Cargo, Nome do hotel",
+      "foto": null
+    },
+    {
+      "texto": "Espaço para um segundo depoimento, de preferência de um perfil de hotel diferente.",
+      "nome": "Nome do cliente",
+      "cargo": "Cargo, Nome da pousada",
+      "foto": null
+    }
+  ],
+  "ctaFinal": {
+    "titulo": "Pronto para vender\nmais direto?",
+    "texto": "Teste grátis ou fale com o nosso time.",
+    "ctaPrimario": {
+      "texto": "Testar grátis",
+      "acao": "trial"
+    },
+    "ctaSecundario": {
+      "texto": "Falar com vendas",
+      "acao": "vendas"
+    }
+  }
+}

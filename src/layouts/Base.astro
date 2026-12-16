@@ -1,0 +1,75 @@
+---
+import '../styles/global.css';
+import Cabecalho from '../components/Cabecalho.astro';
+import Rodape from '../components/Rodape.astro';
+import { getSettings } from '../lib/content';
+
+interface Props { titulo?: string | null; descricao?: string | null }
+const settings = await getSettings();
+const titulo = Astro.props.titulo || settings.seoPadrao.titulo;
+const descricao = Astro.props.descricao || settings.seoPadrao.descricao;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const gtm = settings.gtmId?.trim();
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descricao} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descricao} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="pt_BR" />
+    <script is:inline>window.dataLayer = window.dataLayer || [];</script>
+    {gtm && (
+      <script is:inline define:vars={{ gtm }}>
+        (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',gtm);
+      </script>
+    )}
+  </head>
+  <body>
+    <a href="#conteudo" class="sr-only">Pular para o conteúdo</a>
+    <Cabecalho settings={settings} />
+    <main id="conteudo">
+      <slot />
+    </main>
+    <Rodape settings={settings} />
+
+    <script is:inline define:vars={{ repassar: settings.repassarUtm }}>
+      // Repassa UTMs da visita (guardadas na sessão) para os links do sistema e registra cliques no dataLayer.
+      (function () {
+        var CHAVES = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid'];
+        var params = new URLSearchParams(location.search);
+        var salvas = {};
+        try { salvas = JSON.parse(sessionStorage.getItem('utrip_utm') || '{}'); } catch (e) {}
+        CHAVES.forEach(function (k) { if (params.get(k)) salvas[k] = params.get(k); });
+        try { sessionStorage.setItem('utrip_utm', JSON.stringify(salvas)); } catch (e) {}
+
+        window.utripAtualizarLinks = function () {
+          document.querySelectorAll('a[data-externo]').forEach(function (a) {
+            if (!a.href || a.getAttribute('href') === '#') return;
+            try {
+              var u = new URL(a.href);
+              if (!/^https?:$/.test(u.protocol)) return;
+              if (repassar) Object.keys(salvas).forEach(function (k) { u.searchParams.set(k, salvas[k]); });
+              a.href = u.toString();
+            } catch (e) {}
+          });
+        };
+        window.utripAtualizarLinks();
+
+        document.addEventListener('click', function (ev) {
+          var a = ev.target.closest && ev.target.closest('a[data-evento]');
+          if (!a) return;
+          window.dataLayer.push({ event: 'cta_click', cta_evento: a.dataset.evento, cta_acao: a.dataset.acao, cta_plano: a.dataset.plano || null, cta_texto: a.textContent.trim(), cta_url: a.href, pagina: location.pathname });
+        });
+      })();
+    </script>
+  </body>
+</html>

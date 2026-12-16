@@ -1,0 +1,34 @@
+{
+  "seo": {
+    "titulo": "Perguntas frequentes — Utrip",
+    "descricao": "Tire suas dúvidas sobre a plataforma Utrip."
+  },
+  "titulo": "Perguntas frequentes",
+  "perguntas": [
+    {
+      "pergunta": "Preciso ter um site para usar a Utrip?",
+      "resposta": "Não. O motor de reservas também funciona por link, que você pode usar no Instagram, no WhatsApp ou no Google.",
+      "naHome": true
+    },
+    {
+      "pergunta": "Existe fidelidade ou multa de cancelamento?",
+      "resposta": "Resposta a definir com o time comercial.",
+      "naHome": true
+    },
+    {
+      "pergunta": "Quais formas de pagamento o hóspede pode usar?",
+      "resposta": "Pix, cartão de crédito e parcelamento, pelo Utrippay.",
+      "naHome": true
+    },
+    {
+      "pergunta": "Quanto tempo leva para começar a vender?",
+      "resposta": "Resposta a definir.",
+      "naHome": false
+    },
+    {
+      "pergunta": "A Utrip integra com o meu PMS?",
+      "resposta": "Resposta a definir conforme a lista de integrações.",
+      "naHome": false
+    }
+  ]
+}
