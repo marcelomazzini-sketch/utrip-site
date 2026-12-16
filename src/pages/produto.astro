@@ -56,9 +56,9 @@ const tamRot = (n: number, i: number) => (n === 1 ? 's-9' : n === 2 ? (i === 0 ?
           <div class="bento faixa">
             <div class:list={['cel s-3 marca-cel', mi === 0 ? 'amarela' : 'cinza-c']}>
               {mi === 0 && <Grafismo tipo="quarto" class="m-quarto" />}
-              <span class="indice">{n2(mi)}</span>
+              <span class="indice">Momento</span>
               <div>
-                <strong class="numeral-m">{m.marca}</strong>
+                <strong class="numeral-m">{m.numero}</strong>
                 <p class="rotulo-momento">{m.rotulo}</p>
               </div>
             </div>
@@ -108,7 +108,6 @@ const tamRot = (n: number, i: number) => (n === 1 ? 's-9' : n === 2 ? (i === 0 ?
   .dia { display: grid; gap: 16px; }
   .faixa { grid-auto-rows: minmax(240px, auto); }
   .marca-cel { justify-content: space-between; }
-  .marca-cel .numeral-m { font-size: clamp(2.2rem, 3.6vw, 3.6rem); white-space: nowrap; }
   .cinza-c { background: var(--cinza-100); }
   .rotulo-momento { margin-top: 8px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
   .dia :global(.m-quarto) { width: 90px; height: 90px; right: 0; top: 0; color: #0a0a0a1a; transform: scaleX(-1); }

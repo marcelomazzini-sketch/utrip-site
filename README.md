@@ -40,7 +40,7 @@ O produto pode ser explorado de duas formas, ambas gerenciadas pelo CMS na seç�
 | Navegação | Coleção no CMS | Páginas |
 |---|---|---|
 | **Por funcionalidade:** grupos como Vendas, Pagamentos, Financeiro, Dashboards, Gestão e Integrações | `src/content/funcionalidades/*.json` | `/funcionalidades/<slug>` |
-| **Por rotina do hotel:** tarefas do dia a dia organizadas por momento (Manhã, Ao longo do dia, Fim do dia, Fim do mês) | `src/content/rotinas/*.json` | `/rotinas/<slug>` |
+| **Por rotina do hotel:** tarefas do dia a dia organizadas por momento e numeradas (01 Manhã, 02 Ao longo do dia, 03 Fim do dia, 04 Fim do mês). O site não usa horários. | `src/content/rotinas/*.json` | `/rotinas/<slug>` |
 
 - No cabeçalho, "Funcionalidades" e "Rotinas" abrem um mega menu cada um. No celular, viram listas expansíveis.
 - A página `/produto` reúne as duas visões em abas. O endereço `/produto#rotinas` abre direto a aba de rotinas.

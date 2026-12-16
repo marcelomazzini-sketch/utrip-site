@@ -44,10 +44,10 @@ export function tituloHtml(titulo: string, destaque?: string | null) {
 /* ---------- navegação por funcionalidade e por rotina ---------- */
 
 export const MOMENTOS = [
-  { valor: 'manha', rotulo: 'Manhã', marca: '07h' },
-  { valor: 'dia', rotulo: 'Ao longo do dia', marca: '10–17h' },
-  { valor: 'fim-dia', rotulo: 'Fim do dia', marca: '18h' },
-  { valor: 'mensal', rotulo: 'Fim do mês', marca: 'Dia 30' },
+  { valor: 'manha', rotulo: 'Manhã' },
+  { valor: 'dia', rotulo: 'Ao longo do dia' },
+  { valor: 'fim-dia', rotulo: 'Fim do dia' },
+  { valor: 'mensal', rotulo: 'Fim do mês' },
 ] as const;
 
 export async function getFuncionalidades() {
@@ -65,9 +65,9 @@ export async function getRotinas() {
 
 export async function getRotinasPorMomento() {
   const rotinas = await getRotinas();
-  return MOMENTOS.map((m) => ({ ...m, rotinas: rotinas.filter((r) => r.entry.momento === m.valor) })).filter(
-    (g) => g.rotinas.length > 0
-  );
+  return MOMENTOS.map((m) => ({ ...m, rotinas: rotinas.filter((r) => r.entry.momento === m.valor) }))
+    .filter((g) => g.rotinas.length > 0)
+    .map((g, i) => ({ ...g, numero: String(i + 1).padStart(2, '0') }));
 }
 
 export const momentoDe = (valor: string) => MOMENTOS.find((m) => m.valor === valor) ?? MOMENTOS[1];

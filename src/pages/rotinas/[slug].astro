@@ -25,7 +25,7 @@ const prox = idx < rotinas.length - 1 ? { href: `/rotinas/${rotinas[idx + 1].slu
 const tamUsada = (n: number, i: number) => (n === 1 ? 's-12' : n === 2 ? (i === 0 ? 's-7' : 's-5') : ['s-5', 's-4', 's-3'][i % 3]);
 ---
 <Base titulo={r.seo.titulo || `${r.nome} — Rotinas Utrip`} descricao={r.seo.descricao || r.resumo}>
-  <TopoPagina selo={`Rotina · ${m.marca} · ${m.rotulo}`} titulo={r.titulo || r.nome} subtitulo={r.resumo}>
+  <TopoPagina selo={`Rotina · ${n2(idx)} / ${String(rotinas.length).padStart(2, '0')} · ${m.rotulo}`} titulo={r.titulo || r.nome} subtitulo={r.resumo}>
     <p class="quem"><span class="indice">Quem faz</span>{r.quem}</p>
   </TopoPagina>
 

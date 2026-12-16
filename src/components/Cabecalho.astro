@@ -45,7 +45,7 @@ const emRot = atual.startsWith('/rotinas');
           <details>
             <summary>{produto.rotuloRotinas}<span class="sinal" aria-hidden="true">+</span></summary>
             <ul class="sub">
-              {momentos.map((m) => m.rotinas.map((r) => <li><a href={`/rotinas/${r.slug}`}><span class="indice">{m.marca}</span>{r.entry.nome}</a></li>))}
+              {momentos.flatMap((m) => m.rotinas).map((r, i) => <li><a href={`/rotinas/${r.slug}`}><span class="indice">{n2(i)}</span>{r.entry.nome}</a></li>)}
               <li><a href="/produto#rotinas" class="ver-tudo">Ver o dia completo</a></li>
             </ul>
           </details>
@@ -98,7 +98,7 @@ const emRot = atual.startsWith('/rotinas');
       <div class="lista-rot">
         {momentos.map((m) => (
           <div class="momento">
-            <p class="marca-hora">{m.marca}<span>{m.rotulo}</span></p>
+            <p class="marca-hora">{m.numero}<span>{m.rotulo}</span></p>
             <ul>
               {m.rotinas.map((r) => (
                 <li>
