@@ -2,18 +2,20 @@ import { config, fields, singleton, collection } from '@keystatic/core';
 
 /**
  * Armazenamento do CMS
- * - Local (padrão): edições gravam direto nos arquivos do repositório. Use em `npm run dev`.
- * - GitHub: defina PUBLIC_KEYSTATIC_STORAGE=github (ver README). Cada edição vira commit
- *   numa branch `conteudo/...`, e a revisão acontece por Pull Request.
+ * - Site publicado (build de produção, ex.: Vercel): GitHub. Cada edição vira commit no repositório.
+ *   Requer as variáveis do GitHub App (ver README).
+ * - `npm run dev`: local. As edições gravam direto nos arquivos.
+ * Para forçar um modo, defina PUBLIC_KEYSTATIC_STORAGE=local ou =github.
  */
-const storage =
-  import.meta.env.PUBLIC_KEYSTATIC_STORAGE === 'github'
-    ? ({
-        kind: 'github',
-        repo: 'marcelomazzini-sketch/utrip-site',
-        branchPrefix: 'conteudo/',
-      } as const)
-    : ({ kind: 'local' } as const);
+const modo = String(import.meta.env.PUBLIC_KEYSTATIC_STORAGE ?? '').trim().toLowerCase();
+const usarGithub = modo === 'github' || (modo !== 'local' && import.meta.env.PROD);
+const storage = usarGithub
+  ? ({
+      kind: 'github',
+      repo: 'marcelomazzini-sketch/utrip-site',
+      branchPrefix: 'conteudo/',
+    } as const)
+  : ({ kind: 'local' } as const);
 
 /* ---------- campos reutilizáveis ---------- */
 
