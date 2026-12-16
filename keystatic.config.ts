@@ -187,6 +187,7 @@ export default config({
             selo: fields.text({ label: 'Selo' }),
             titulo: fields.text({ label: 'Título', multiline: true }),
             texto: fields.text({ label: 'Texto', multiline: true }),
+            frase: fields.text({ label: 'Frase de destaque (bloco amarelo)', multiline: true }),
             modulos: fields.array(
               fields.object({
                 nome: fields.text({ label: 'Nome do módulo' }),

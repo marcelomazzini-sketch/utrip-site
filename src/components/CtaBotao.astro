@@ -6,10 +6,9 @@ interface Props {
   variante?: 'primario' | 'secundario' | 'escuro';
   tamanho?: 'normal' | 'pequeno';
   plano?: string;
-  seta?: boolean;
   class?: string;
 }
-const { cta, settings, variante = 'primario', tamanho = 'normal', plano, seta = false, class: cls = '' } = Astro.props;
+const { cta, settings, variante = 'primario', tamanho = 'normal', plano, class: cls = '' } = Astro.props;
 if (!cta?.texto) return;
 const { href, externo } = ctaHref(settings, cta.acao, { plano });
 const evento = cta.acao === 'contratar' && plano ? `click_contratar_${plano}` : `click_${cta.acao}`;
@@ -23,5 +22,4 @@ const evento = cta.acao === 'contratar' && plano ? `click_contratar_${plano}` : 
   data-acao={cta.acao}
 >
   {cta.texto}
-  {seta && <span class="seta" aria-hidden="true">→</span>}
 </a>

@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import CtaBotao from '../components/CtaBotao.astro';
 import Midia from '../components/Midia.astro';
-import Simbolo from '../components/Simbolo.astro';
+import Grafismo from '../components/Grafismo.astro';
 import PlanosGrid from '../components/PlanosGrid.astro';
 import FaqLista from '../components/FaqLista.astro';
 import { reader, getSettings, tituloHtml } from '../lib/content';
@@ -13,11 +13,21 @@ const faq = await reader.singletons.faq.readOrThrow();
 const planos = await reader.singletons.planos.readOrThrow();
 const faqHome = faq.perguntas.filter((q) => q.naHome);
 const br = (t: string) => tituloHtml(t);
+const n2 = (i: number) => String(i + 1).padStart(2, '0');
+
+// Composições assimétricas (ciclam se houver mais itens no CMS)
+const layoutNumeros = ['s-5 r-2', 's-4', 's-3', 's-7'];
+const layoutProblema = ['s-6', 's-3', 's-3'];
+const layoutModulos = ['s-7 r-2 mod-grande', 's-5 r-2 mod-alto', 's-8 r-2 mod-largo'];
+const layoutPassos = ['s-7', 's-7', 's-12 passo-largo'];
+const pick = (arr: string[], i: number) => arr[i % arr.length];
+const destaqueNumero = h.numeros[0];
 ---
 <Base titulo={h.seo.titulo} descricao={h.seo.descricao}>
   <!-- HERO -->
   <section class="hero">
-    <div class="hero-grafismo" aria-hidden="true"><Simbolo /></div>
+    <Grafismo tipo="arcos" class="hero-arcos" />
+    <Grafismo tipo="circulo" class="hero-ponto" />
     <div class="container">
       <div class="hero-texto">
         {h.hero.selo && <span class="selo">{h.hero.selo}</span>}
@@ -26,7 +36,7 @@ const br = (t: string) => tituloHtml(t);
           <p class="lead">{h.hero.subtitulo}</p>
           <div class="stack" style="--gap:14px">
             <div class="botoes">
-              <CtaBotao cta={h.hero.ctaPrimario} settings={settings} seta />
+              <CtaBotao cta={h.hero.ctaPrimario} settings={settings} />
               <CtaBotao cta={h.hero.ctaSecundario} settings={settings} variante="secundario" />
             </div>
             {h.hero.nota && <p class="nota muted">{h.hero.nota}</p>}
@@ -34,20 +44,30 @@ const br = (t: string) => tituloHtml(t);
         </div>
       </div>
       <div class="hero-midia">
+        <Grafismo tipo="quarto" class="hero-quarto" />
+        <Grafismo tipo="pontos" class="hero-pontos" />
         <Midia midia={h.hero.midia} prioridade />
       </div>
     </div>
   </section>
 
-  <!-- NÚMEROS -->
+  <!-- NÚMEROS (bento escuro) -->
   {h.numeros.length > 0 && (
-    <section class="numeros">
+    <section class="numeros escuro">
       <div class="container">
-        <dl>
-          {h.numeros.map((n) => (
-            <div><dt>{n.rotulo}</dt><dd>{n.valor}</dd></div>
+        <div class="bento">
+          {h.numeros.map((n, i) => (
+            <div class:list={['cel grafite', pick(layoutNumeros, i)]}>
+              {i === 0 && <Grafismo tipo="aneis" class="num-aneis" />}
+              {i === 3 && <Grafismo tipo="listras" class="num-listras" />}
+              <span class="indice muted">{n2(i)}</span>
+              <div>
+                <strong class:list={[i === 0 ? 'numeral' : 'numeral-m']}>{n.valor}</strong>
+                <p class="muted rotulo-num">{n.rotulo}</p>
+              </div>
+            </div>
           ))}
-        </dl>
+        </div>
       </div>
     </section>
   )}
@@ -67,16 +87,21 @@ const br = (t: string) => tituloHtml(t);
   <!-- PROBLEMA -->
   <section class="secao escuro problema">
     <div class="container">
-      <h2 class="h2" set:html={br(h.problema.titulo)} />
-      <ol>
-        {h.problema.itens.map((i, idx) => (
-          <li>
-            <span class="num">{String(idx + 1).padStart(2, '0')}</span>
-            <h3 class="h3">{i.titulo}</h3>
-            <p class="muted">{i.texto}</p>
-          </li>
+      <div class="bento">
+        <div class="cel vazia s-6 r-2 prob-titulo">
+          <h2 class="h2 titulo-grande" set:html={br(h.problema.titulo)} />
+        </div>
+        {h.problema.itens.map((item, i) => (
+          <div class:list={['cel', i === 0 ? 'grafite' : 'preta borda', pick(layoutProblema, i)]}>
+            {i === 0 && <Grafismo tipo="grade" class="prob-grade" />}
+            <span class="numeral-m vazado prob-num">{n2(i)}</span>
+            <div class="stack" style="--gap:10px">
+              <h3 class="h3">{item.titulo}</h3>
+              <p class="muted">{item.texto}</p>
+            </div>
+          </div>
         ))}
-      </ol>
+      </div>
     </div>
   </section>
 
@@ -88,18 +113,24 @@ const br = (t: string) => tituloHtml(t);
         <h2 class="h2" set:html={br(h.solucao.titulo)} />
         <p class="lead">{h.solucao.texto}</p>
       </div>
-      <div class="modulos">
-        {h.solucao.modulos.map((m, idx) => (
-          <article class:list={['grid-2 modulo', idx % 2 === 1 && 'invertido']}>
-            <div class="stack">
-              <span class="num-modulo">{String(idx + 1).padStart(2, '0')}</span>
-              <h3 class="h2 titulo-modulo">{m.nome}</h3>
-              <p class="lead">{m.texto}</p>
-              <a href="/produto" class="link-seta">Saiba mais <span aria-hidden="true">→</span></a>
+      <div class="bento">
+        {h.solucao.modulos.map((m, i) => (
+          <article class:list={['cel modulo', pick(layoutModulos, i)]}>
+            <div class="mod-texto">
+              <span class="indice muted">{n2(i)} / {String(h.solucao.modulos.length).padStart(2, '0')}</span>
+              <h3 class="mod-nome">{m.nome}</h3>
+              <p class="muted">{m.texto}</p>
+              <a href="/produto" class="texto-link">Saiba mais</a>
             </div>
-            <div class="modulo-midia"><Midia midia={m.midia} /></div>
+            <div class="mod-midia"><Midia midia={m.midia} /></div>
           </article>
         ))}
+        {h.solucao.frase && (
+          <div class="cel amarela s-4 r-2 frase">
+            <Grafismo tipo="arcos" class="frase-arcos" />
+            <p class="frase-texto" set:html={br(h.solucao.frase)} />
+          </div>
+        )}
       </div>
     </div>
   </section>
@@ -107,27 +138,35 @@ const br = (t: string) => tituloHtml(t);
   <!-- COMO FUNCIONA -->
   <section class="secao cinza passos">
     <div class="container">
-      <div class="cabecalho-secao"><h2 class="h2">{h.passos.titulo}</h2></div>
-      <ol>
-        {h.passos.itens.map((p, idx) => (
-          <li>
-            <span class="num-passo">{idx + 1}</span>
-            <h3 class="h3">{p.titulo}</h3>
-            <p class="muted">{p.texto}</p>
-          </li>
+      <div class="bento">
+        <div class="cel vazia s-5 r-2">
+          <h2 class="h2">{h.passos.titulo}</h2>
+          <Grafismo tipo="meio-circulo" class="passos-meio" />
+        </div>
+        {h.passos.itens.map((p, i) => (
+          <div class:list={['cel', i === 0 ? 'preta' : 'branca', pick(layoutPassos, i)]}>
+            <span class:list={['numeral passo-num', i === 0 && 'amarelo']}>{i + 1}</span>
+            <div class="stack" style="--gap:8px">
+              <h3 class="h3">{p.titulo}</h3>
+              <p class="muted">{p.texto}</p>
+            </div>
+          </div>
         ))}
-      </ol>
+      </div>
     </div>
   </section>
 
   <!-- DEMO -->
   <section class="secao escuro demo">
+    <Grafismo tipo="grade" class="demo-grade" />
     <div class="container">
-      <div class="cabecalho-secao centro">
-        <h2 class="h2">{h.demo.titulo}</h2>
-        <p class="lead">{h.demo.texto}</p>
+      <div class="bento">
+        <div class="cel vazia s-4 demo-texto">
+          <h2 class="h2">{h.demo.titulo}</h2>
+          <p class="lead">{h.demo.texto}</p>
+        </div>
+        <div class="cel vazia s-8 demo-video"><Midia midia={h.demo.midia} /></div>
       </div>
-      <Midia midia={h.demo.midia} />
     </div>
   </section>
 
@@ -135,17 +174,24 @@ const br = (t: string) => tituloHtml(t);
   {h.depoimentos.length > 0 && (
     <section class="secao depoimentos">
       <div class="container">
-        <div class="grade-depo">
-          {h.depoimentos.map((d) => (
-            <figure>
+        <div class="bento">
+          {h.depoimentos.map((d, i) => (
+            <figure class:list={['cel', i === 0 ? 's-7 r-2 branca depo-grande' : 's-5 cinza-cel']}>
               <span class="aspas" aria-hidden="true">“</span>
               <blockquote>{d.texto}</blockquote>
               <figcaption>
-                {d.foto ? <img src={d.foto} alt="" /> : <span class="avatar" aria-hidden="true"><Simbolo /></span>}
+                {d.foto && <img src={d.foto} alt="" />}
                 <span><strong>{d.nome}</strong><small class="muted">{d.cargo}</small></span>
               </figcaption>
             </figure>
           ))}
+          {destaqueNumero && (
+            <div class="cel preta s-5 depo-num">
+              <Grafismo tipo="pontos" class="depo-pontos" />
+              <strong class="numeral-m">{destaqueNumero.valor}</strong>
+              <p class="muted">{destaqueNumero.rotulo}</p>
+            </div>
+          )}
         </div>
       </div>
     </section>
@@ -168,8 +214,8 @@ const br = (t: string) => tituloHtml(t);
     <section class="secao">
       <div class="container grid-2 faq-home">
         <div class="stack">
-          <h2 class="h2">Dúvidas frequentes</h2>
-          <a href="/faq" class="link-seta">Ver todas <span aria-hidden="true">→</span></a>
+          <h2 class="h2">Dúvidas<br />frequentes</h2>
+          <a href="/faq" class="texto-link">Ver todas as dúvidas</a>
         </div>
         <FaqLista perguntas={faqHome} />
       </div>
@@ -178,12 +224,14 @@ const br = (t: string) => tituloHtml(t);
 
   <!-- CTA FINAL -->
   <section class="cta-final escuro">
-    <div class="cta-grafismo" aria-hidden="true"><Simbolo /></div>
+    <Grafismo tipo="meio-circulo" class="cta-meio" />
+    <Grafismo tipo="aneis" class="cta-aneis" />
+    <Grafismo tipo="circulo" class="cta-ponto" />
     <div class="container">
       <h2 class="display" set:html={br(h.ctaFinal.titulo)} />
       <p class="lead">{h.ctaFinal.texto}</p>
       <div class="botoes">
-        <CtaBotao cta={h.ctaFinal.ctaPrimario} settings={settings} seta />
+        <CtaBotao cta={h.ctaFinal.ctaPrimario} settings={settings} />
         <CtaBotao cta={h.ctaFinal.ctaSecundario} settings={settings} variante="secundario" />
       </div>
     </div>
@@ -193,23 +241,25 @@ const br = (t: string) => tituloHtml(t);
 <style>
   /* hero */
   .hero { position: relative; overflow: hidden; padding: clamp(56px, 9vw, 120px) 0 0; }
-  .hero-grafismo { position: absolute; top: -8%; right: -14%; width: min(760px, 70vw); color: var(--cinza-100); pointer-events: none; }
+  .hero :global(.hero-arcos) { width: min(720px, 65vw); height: min(720px, 65vw); right: 0; top: 0; color: var(--cinza-300); }
+  .hero :global(.hero-ponto) { width: 36px; height: 36px; right: min(300px, 28vw); top: 140px; color: var(--amarelo); }
   .hero-texto { position: relative; display: grid; gap: 28px; }
   .hero-texto .display { max-width: 11ch; }
   .hero-rodape { display: grid; gap: 32px; align-items: end; }
   @media (min-width: 960px) { .hero-rodape { grid-template-columns: 1.1fr 1fr; } .hero-rodape .stack { justify-self: end; } }
   .nota { font-size: 14px; }
-  .hero-midia { position: relative; margin-top: clamp(56px, 7vw, 96px); padding-bottom: clamp(56px, 7vw, 96px); }
-  .hero-midia::before { content: ''; position: absolute; left: 50%; bottom: 0; width: 100vw; height: 45%; transform: translateX(-50%); background: var(--preto); z-index: -1; }
-  .hero-midia::after { content: ''; position: absolute; width: 120px; height: 120px; left: -40px; top: -40px; border-radius: 50% 50% 50% 8px; background: var(--amarelo); z-index: -1; }
-  .hero-midia { isolation: isolate; }
+  .hero-midia { position: relative; isolation: isolate; margin-top: clamp(56px, 7vw, 96px); padding-bottom: 16px; }
+  .hero-midia::before { content: ''; position: absolute; left: 50%; bottom: 0; width: 100vw; height: 45%; transform: translateX(-50%); background: var(--preto); z-index: -2; }
+  .hero-midia :global(.hero-quarto) { width: 160px; height: 160px; left: -48px; top: -48px; color: var(--amarelo); z-index: -1; }
+  .hero-midia :global(.hero-pontos) { width: 220px; height: 160px; right: -40px; bottom: 30%; color: #ffffff40; z-index: -1; }
 
   /* números */
-  .numeros { background: var(--preto); color: var(--branco); padding: 0 0 clamp(56px, 7vw, 88px); }
-  .numeros dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 32px; }
-  .numeros div { display: flex; flex-direction: column-reverse; gap: 6px; padding-left: 20px; border-left: 2px solid #ffffff26; }
-  .numeros dd { margin: 0; font-size: clamp(2.2rem, 4vw, 3.2rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
-  .numeros dt { color: #a3a3a3; font-size: 15px; }
+  .numeros { padding: 0 0 clamp(64px, 8vw, 112px); }
+  .numeros .cel { min-height: 170px; }
+  .numeros :global(.num-aneis) { width: 380px; height: 380px; right: -120px; bottom: -140px; color: #ffffff1c; }
+  .numeros :global(.num-listras) { width: 45%; height: 100%; right: 0; top: 0; color: #ffffff12; }
+  .rotulo-num { margin-top: 12px; max-width: 22ch; }
+  .numeros .numeral-m { font-size: clamp(2.4rem, 4.4vw, 4.2rem); white-space: nowrap; }
 
   /* clientes */
   .clientes { padding: 56px 0; border-bottom: 1px solid var(--cinza-300); }
@@ -220,44 +270,63 @@ const br = (t: string) => tituloHtml(t);
   .clientes li.vazio { border: 1.5px dashed var(--cinza-300); border-radius: var(--raio-s); font-size: 13px; font-weight: 600; color: var(--cinza-500); }
 
   /* problema */
-  .problema ol { list-style: none; padding: 0; margin: clamp(48px, 6vw, 80px) 0 0; display: grid; gap: 40px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-  .problema li { display: grid; gap: 14px; padding-top: 24px; border-top: 1px solid #ffffff26; }
-  .num { font-size: 14px; font-weight: 700; color: var(--amarelo); }
+  .titulo-grande { font-size: clamp(2.4rem, 5.2vw, 4.4rem); }
+  .prob-titulo { justify-content: flex-end; }
+  .borda { border: 1px solid #ffffff24; }
+  .prob-num { color: transparent; -webkit-text-stroke-color: var(--amarelo); }
+  .problema :global(.prob-grade) { inset: 0; width: 100%; height: 100%; color: #ffffff0f; }
 
   /* solução */
-  .modulos { display: grid; gap: clamp(80px, 10vw, 140px); }
-  .modulo .stack { --gap: 20px; }
-  .titulo-modulo { font-size: clamp(1.8rem, 3.4vw, 2.8rem); }
-  .num-modulo { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--cinza-100); font-weight: 800; font-size: 14px; }
-  @media (min-width: 900px) { .modulo.invertido > .stack { order: 2; } }
-  .modulo-midia { position: relative; }
-  .link-seta { display: inline-flex; gap: 8px; font-weight: 700; text-decoration: none; border-bottom: 2px solid var(--amarelo); padding-bottom: 2px; }
-  .link-seta span { transition: transform .15s; }
-  .link-seta:hover span { transform: translateX(4px); }
+  .modulo { gap: 32px; }
+  .mod-texto { display: grid; gap: 12px; align-content: start; max-width: 520px; }
+  .mod-nome { font-size: clamp(1.8rem, 3.2vw, 2.8rem); letter-spacing: -0.04em; }
+  .mod-midia { margin-bottom: calc(clamp(24px, 3vw, 40px) * -1); }
+  .mod-grande .mod-midia { margin-right: calc(clamp(24px, 3vw, 40px) * -1); margin-left: 0; }
+  .mod-alto .mod-midia :global(.moldura-phone) { width: min(240px, 70%); }
+  .mod-alto { background: var(--preto); color: var(--branco); }
+  .mod-alto .muted { color: #a3a3a3; }
+  .mod-alto .texto-link:hover { color: var(--preto); }
+  .mod-alto .mod-midia { margin-bottom: 0; }
+  @media (min-width: 1001px) {
+    .mod-largo { flex-direction: row; align-items: center; }
+    .mod-largo .mod-texto { flex: 1; }
+    .mod-largo .mod-midia { flex: 1.3; margin-bottom: 0; margin-right: calc(clamp(24px, 3vw, 40px) * -1); }
+  }
+  .frase { justify-content: flex-end; }
+  .frase :global(.frase-arcos) { width: 100%; height: 100%; right: 0; top: 0; color: #0a0a0a26; }
+  .frase-texto { font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1.02; }
 
   /* passos */
-  .passos ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); counter-reset: p; }
-  .passos li { position: relative; display: grid; gap: 12px; padding: 32px; border-radius: var(--raio-l); background: var(--branco); }
-  .num-passo { width: 56px; height: 56px; display: grid; place-items: center; margin-bottom: 12px; border-radius: 50% 50% 50% 10px; background: var(--preto); color: var(--branco); font-weight: 800; font-size: 20px; }
-  .passos li:first-child .num-passo { background: var(--amarelo); color: var(--preto); }
+  .passos :global(.passos-meio) { position: relative; width: 70%; height: auto; color: var(--cinza-300); margin-top: auto; }
+  .passos .cel.vazia { justify-content: space-between; }
+  .passo-num.amarelo { color: var(--amarelo); }
+  .passo-largo { flex-direction: row; align-items: flex-end; justify-content: flex-start; gap: 40px; }
+  @media (max-width: 640px) { .passo-largo { flex-direction: column; align-items: flex-start; } }
+
+  /* demo */
+  .demo { overflow: hidden; }
+  .demo :global(.demo-grade) { inset: 0; width: 100%; height: 100%; color: #ffffff0a; }
+  .demo-texto { justify-content: flex-end; gap: 20px; }
 
   /* depoimentos */
-  .grade-depo { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
-  .grade-depo figure { margin: 0; display: grid; gap: 28px; align-content: space-between; padding: clamp(32px, 4vw, 48px); border: 1px solid var(--cinza-300); border-radius: var(--raio-l); }
-  .aspas { font-size: 72px; line-height: .6; font-weight: 800; color: var(--amarelo); height: 30px; }
-  blockquote { margin: 0; font-size: clamp(1.15rem, 1.8vw, 1.4rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.4; }
-  figcaption { display: flex; gap: 14px; align-items: center; }
-  figcaption img, .avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
-  .avatar { display: grid; place-items: center; background: var(--cinza-100); color: var(--cinza-300); padding: 12px; }
+  .cinza-cel { background: var(--cinza-100); }
+  .aspas { font-size: 120px; line-height: .55; font-weight: 800; color: var(--amarelo); height: 50px; }
+  .depo-grande .aspas { font-size: 180px; height: 80px; }
+  blockquote { margin: 0; font-size: clamp(1.1rem, 1.6vw, 1.3rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.4; }
+  .depo-grande blockquote { font-size: clamp(1.5rem, 2.6vw, 2.2rem); font-weight: 700; letter-spacing: -0.035em; line-height: 1.2; }
+  figure { margin: 0; }
+  figcaption { display: flex; gap: 14px; align-items: center; padding-top: 20px; border-top: 1px solid var(--cinza-300); }
+  figcaption img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
   figcaption > span:last-child { display: grid; }
   figcaption small { font-size: 14px; }
+  .depoimentos :global(.depo-pontos) { width: 50%; height: 100%; right: 0; top: 0; color: #ffffff1f; }
 
-  /* faq */
   .faq-home { align-items: start; }
 
   /* cta final */
   .cta-final { position: relative; overflow: hidden; padding: clamp(96px, 14vw, 180px) 0; }
   .cta-final .container { position: relative; display: grid; gap: 28px; justify-items: start; }
-  .cta-grafismo { position: absolute; right: -6%; top: 50%; width: min(620px, 60vw); transform: translateY(-50%); color: var(--grafite); }
-  .cta-grafismo::after { content: ''; position: absolute; right: 18%; top: 8%; width: 64px; height: 64px; border-radius: 50%; background: var(--amarelo); }
+  .cta-final :global(.cta-meio) { width: min(640px, 60vw); height: auto; right: -40px; bottom: 0; color: var(--grafite); }
+  .cta-final :global(.cta-aneis) { width: min(520px, 50vw); height: min(520px, 50vw); right: 8%; top: -18%; color: #ffffff14; }
+  .cta-final :global(.cta-ponto) { width: 56px; height: 56px; right: 22%; top: 22%; color: var(--amarelo); }
 </style>

@@ -1,5 +1,5 @@
 ---
-import Simbolo from './Simbolo.astro';
+import Grafismo from './Grafismo.astro';
 interface Midia { tipo: string; imagem: string | null; videoUrl: string | null; legenda: string }
 interface Props { midia?: Midia | null; prioridade?: boolean; class?: string }
 const { midia, prioridade = false, class: cls = '' } = Astro.props;
@@ -23,14 +23,14 @@ const rotuloVazio = tipo === 'video' ? 'Espaço para vídeo' : tipo === 'phone' 
     <div class="barra" aria-hidden="true"><span></span><span></span><span></span><i></i></div>
     {imagem
       ? <img src={imagem} alt={legenda} loading={loading} />
-      : <div class="vazio"><Simbolo class="vazio-simbolo" /><span>{rotuloVazio}</span><small>{legenda}</small></div>}
+      : <div class="vazio"><span>{rotuloVazio}</span><small>{legenda}</small></div>}
   </figure>
 )}
 {tipo === 'phone' && (
   <figure class:list={['moldura-phone', cls]}>
     {imagem
       ? <img src={imagem} alt={legenda} loading={loading} />
-      : <div class="vazio"><Simbolo class="vazio-simbolo" /><span>{rotuloVazio}</span><small>{legenda}</small></div>}
+      : <div class="vazio"><span>{rotuloVazio}</span><small>{legenda}</small></div>}
   </figure>
 )}
 {tipo === 'image' && (
@@ -41,9 +41,9 @@ const rotuloVazio = tipo === 'video' ? 'Espaço para vídeo' : tipo === 'phone' 
 {tipo === 'video' && (
   <figure class:list={['moldura-video', cls]} data-video={video ? JSON.stringify(video) : undefined}>
     {imagem && <img src={imagem} alt="" loading={loading} class="capa" />}
-    {!imagem && <Simbolo class="video-grafismo" />}
+    {!imagem && <><Grafismo tipo="aneis" class="video-aneis" /><Grafismo tipo="pontos" class="video-pontos" /></>}
     <button type="button" class="play" aria-label={`Reproduzir: ${legenda || 'vídeo'}`} disabled={!video}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
+      Play
     </button>
     {!video && <span class="video-rotulo">{rotuloVazio}</span>}
     {legenda && <figcaption class="sr-only">{legenda}</figcaption>}
@@ -81,20 +81,20 @@ const rotuloVazio = tipo === 'video' ? 'Espaço para vídeo' : tipo === 'phone' 
     background-size: 32px 32px; background-position: -1px -1px;
   }
   .vazio small { font-weight: 500; font-size: 13px; opacity: .8; }
-  .vazio :global(.vazio-simbolo) { width: 36px; height: 36px; color: var(--cinza-300); }
-
+  
   .moldura-video {
     position: relative; aspect-ratio: 16 / 9; border-radius: var(--raio-l); overflow: hidden;
     background: var(--grafite); display: grid; place-items: center; isolation: isolate;
   }
   .moldura-video .capa { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
-  .moldura-video :global(.video-grafismo) { position: absolute; width: 46%; right: -6%; bottom: -22%; color: #ffffff0d; z-index: -1; }
+  .moldura-video :global(.video-aneis) { width: 70%; left: 15%; top: 50%; transform: translateY(-50%); color: #ffffff14; z-index: -1; }
+  .moldura-video :global(.video-pontos) { width: 30%; height: 40%; left: 0; bottom: 0; color: #ffffff1a; z-index: -1; }
   .play {
-    width: 88px; height: 88px; border-radius: 50%; border: 0; cursor: pointer;
+    width: 112px; height: 112px; border-radius: 50%; border: 0; cursor: pointer;
     background: var(--amarelo); color: var(--preto); display: grid; place-items: center;
+    font: inherit; font-size: 18px; font-weight: 800; letter-spacing: -0.02em;
     transition: transform .2s ease; box-shadow: 0 0 0 14px rgb(255 212 0 / .18);
   }
-  .play svg { width: 34px; margin-left: 4px; }
   .play:hover:not(:disabled) { transform: scale(1.07); }
   .play:disabled { cursor: default; }
   .video-rotulo { position: absolute; bottom: 22px; left: 0; right: 0; text-align: center; color: #8a8a8a; font-size: 14px; font-weight: 600; }

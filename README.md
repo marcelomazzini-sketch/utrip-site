@@ -48,7 +48,12 @@ Se a opção **Repassar UTMs** estiver ligada, as UTMs da visita (`utm_*`, `gcli
 
 ## Direção visual
 
-Estilo minimalista: preto `#0A0A0A`, cinzas (`#6B6B6B`, `#D9D9D9`, `#F4F4F4`) e amarelo `#FFD400`, que aparece **só em destaques**. A tipografia é Manrope, e os grafismos derivam do símbolo "U". Os tokens ficam em `src/styles/global.css`.
+Estilo minimalista: preto `#0A0A0A`, cinzas (`#6B6B6B`, `#D9D9D9`, `#F4F4F4`) e amarelo `#FFD400`, que aparece **só em destaques**. A tipografia é Manrope e funciona como elemento gráfico: numerais grandes, números vazados e índices `01 / 03`. **O site não usa ícones.**
+
+- **Bento grids assimétricos:** grid de 12 colunas, com células `.cel` e tamanhos `.s-3` a `.s-12` (largura) e `.r-2`/`.r-3` (altura). As variantes de cor são `branca`, `preta`, `grafite` e `amarela`. Abaixo de 1000px o grid passa a 6 colunas, e abaixo de 640px a 1.
+- **Grafismos geométricos:** o componente `src/components/Grafismo.astro` desenha `arcos`, `aneis`, `grade`, `pontos`, `listras`, `circulo`, `meio-circulo` e `quarto`, sempre na cor do texto (`currentColor`).
+
+Os tokens ficam em `src/styles/global.css`.
 
 Molduras de mídia (selecionáveis no CMS):
 - `browser`: print desktop em janela de navegador (PNG/WebP com largura ≥ 1600px)

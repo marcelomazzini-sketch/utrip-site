@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import TopoPagina from '../components/TopoPagina.astro';
+import Grafismo from '../components/Grafismo.astro';
 import { reader } from '../lib/content';
 const c = await reader.singletons.contato.readOrThrow();
 ---
@@ -8,13 +9,14 @@ const c = await reader.singletons.contato.readOrThrow();
   <TopoPagina selo="Contato" titulo={c.titulo} subtitulo={c.texto} />
   <section class="secao" style="padding-top: 0">
     <div class="container">
-      <ul class="canais">
-        {c.canais.map((k) => (
-          <li>
+      <ul class="canais bento">
+        {c.canais.map((k, i) => (
+          <li class:list={['cel', i === 0 ? 's-7 r-2 preta' : 's-5 r-2 cinza-c']}>
+            {i === 0 ? <Grafismo tipo="aneis" class="c-aneis" /> : <Grafismo tipo="quarto" class="c-quarto" />}
             <a href={k.url || '#'} data-externo={k.url?.startsWith('http') ? '' : undefined} data-evento={`click_contato_${k.rotulo.toLowerCase()}`} data-acao="vendas">
               <span class="selo">{k.rotulo}</span>
-              <strong>{k.valor}</strong>
-              <span class="seta" aria-hidden="true">→</span>
+              <strong set:html={k.valor.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace('@', '@<wbr>')} />
+              <span class="texto-link acao">Abrir {k.rotulo}</span>
             </a>
           </li>
         ))}
@@ -23,9 +25,14 @@ const c = await reader.singletons.contato.readOrThrow();
   </section>
 </Base>
 <style>
-  .canais { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
-  .canais a { position: relative; display: grid; gap: 16px; padding: 40px; border-radius: var(--raio-l); background: var(--cinza-100); text-decoration: none; transition: background .2s, color .2s; }
-  .canais a:hover { background: var(--preto); color: var(--branco); }
-  .canais strong { font-size: clamp(1.4rem, 2.6vw, 2rem); letter-spacing: -0.03em; }
-  .seta { position: absolute; top: 36px; right: 36px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--amarelo); color: var(--preto); font-weight: 700; }
+  .canais { list-style: none; margin: 0; padding: 0; }
+  .canais li { padding: 0; }
+  .canais a { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: clamp(28px, 3vw, 44px); text-decoration: none; }
+  .canais strong { font-size: clamp(1.8rem, 3.6vw, 3.2rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1.05; overflow-wrap: break-word; }
+  .cinza-c strong { font-size: clamp(1.6rem, 2.6vw, 2.4rem); }
+  .acao { align-self: flex-start; }
+  .preta .acao:hover { color: var(--preto); }
+  .cinza-c { background: var(--cinza-100); }
+  .canais :global(.c-aneis) { width: 420px; height: 420px; right: -120px; bottom: -160px; color: #ffffff1c; }
+  .canais :global(.c-quarto) { width: 88px; height: 88px; right: 0; top: 0; color: var(--amarelo); transform: scaleX(-1); }
 </style>

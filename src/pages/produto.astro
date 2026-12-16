@@ -2,52 +2,99 @@
 import Base from '../layouts/Base.astro';
 import TopoPagina from '../components/TopoPagina.astro';
 import Midia from '../components/Midia.astro';
+import Grafismo from '../components/Grafismo.astro';
 import CtaBotao from '../components/CtaBotao.astro';
 import { reader, getSettings } from '../lib/content';
 const settings = await getSettings();
 const p = await reader.singletons.produto.readOrThrow();
+const n2 = (i: number) => String(i + 1).padStart(2, '0');
+// tamanhos das células de recursos: pares assimétricos que somam 12 por linha
+const pares = [['s-7', 's-5'], ['s-4', 's-8']];
+function tamanhos(n: number, inverter: boolean) {
+  return Array.from({ length: n }, (_, i) => {
+    const linha = Math.floor(i / 2);
+    if (i === n - 1 && n % 2 === 1) return 's-12';
+    const par = pares[(linha + (inverter ? 1 : 0)) % 2];
+    return par[i % 2];
+  });
+}
+const tamIntegracoes = ['s-4', 's-3', 's-5', 's-6', 's-3', 's-3'];
 ---
 <Base titulo={p.seo.titulo} descricao={p.seo.descricao}>
   <TopoPagina selo={p.selo} titulo={p.titulo} subtitulo={p.subtitulo}>
     <nav class="ancoras" aria-label="Módulos">
-      {p.modulos.map((m) => <a href={`#${m.ancora.slug}`}>{m.ancora.name}</a>)}
+      {p.modulos.map((m, i) => <a href={`#${m.ancora.slug}`}><span class="indice">{n2(i)}</span>{m.ancora.name}</a>)}
     </nav>
   </TopoPagina>
 
-  {p.modulos.map((m, idx) => (
-    <section id={m.ancora.slug} class:list={['secao modulo', idx % 2 === 0 && 'cinza']}>
-      <div class:list={['container grid-2', idx % 2 === 1 && 'invertido']}>
-        <div class="stack">
-          <span class="selo">{String(idx + 1).padStart(2, '0')} · Módulo</span>
-          <h2 class="h2">{m.ancora.name}</h2>
-          <p class="lead">{m.resumo}</p>
-          <ul class="recursos">{m.recursos.map((r) => <li>{r}</li>)}</ul>
+  {p.modulos.map((m, idx) => {
+    const par = idx % 2 === 0;
+    const tams = tamanhos(m.recursos.length, idx % 2 === 1);
+    return (
+      <section id={m.ancora.slug} class:list={['secao modulo', par && 'cinza']}>
+        <div class="container">
+          <div class="bento">
+            <div class:list={['cel s-5 r-2 mod-info', par ? 'preta' : 'branca']}>
+              {par ? <Grafismo tipo="arcos" class="mod-arcos" /> : <Grafismo tipo="pontos" class="mod-pontos" />}
+              <span class="numeral vazado mod-num">{n2(idx)}</span>
+              <div class="stack" style="--gap:16px">
+                <h2 class="h2">{m.ancora.name}</h2>
+                <p class="muted mod-resumo">{m.resumo}</p>
+              </div>
+            </div>
+            <div class:list={['cel s-7 r-2 mod-midia', par ? 'branca' : 'cinza-c']}>
+              <Midia midia={m.midia} />
+            </div>
+            {m.recursos.map((r, i) => (
+              <div class:list={['cel recurso', i === 0 && !par ? 'amarela' : par ? 'branca' : 'cinza-c', tams[i]]}>
+                <span class="indice muted">{n2(i)}</span>
+                <p class="recurso-texto">{r}</p>
+              </div>
+            ))}
+          </div>
         </div>
-        <div><Midia midia={m.midia} /></div>
-      </div>
-    </section>
-  ))}
+      </section>
+    );
+  })}
 
-  <section class="secao escuro">
-    <div class="container grid-2">
-      <div class="stack">
-        <h2 class="h2">{p.integracoes.titulo}</h2>
-        <p class="lead">{p.integracoes.texto}</p>
-        <CtaBotao cta={{ texto: 'Testar grátis', acao: 'trial' }} settings={settings} seta />
+  <section class="secao escuro integracoes">
+    <Grafismo tipo="grade" class="int-grade" />
+    <div class="container">
+      <div class="bento">
+        <div class="cel vazia s-12 int-topo">
+          <h2 class="h2">{p.integracoes.titulo}</h2>
+          <p class="lead">{p.integracoes.texto}</p>
+        </div>
+        {p.integracoes.itens.map((it, i) => (
+          <div class:list={['cel int-item', i === 2 ? 'amarela' : 'grafite', tamIntegracoes[i % tamIntegracoes.length]]}>
+            <span class="indice muted">{n2(i)}</span>
+            <p class="int-nome">{it}</p>
+          </div>
+        ))}
+        <div class="cel vazia s-12 int-cta">
+          <CtaBotao cta={{ texto: 'Testar grátis', acao: 'trial' }} settings={settings} />
+        </div>
       </div>
-      <ul class="integracoes">{p.integracoes.itens.map((i) => <li>{i}</li>)}</ul>
     </div>
   </section>
 </Base>
 <style>
   .ancoras { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
-  .ancoras a { text-decoration: none; font-weight: 600; font-size: 15px; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--cinza-300); background: var(--branco); transition: border-color .15s; }
+  .ancoras a { display: inline-flex; gap: 10px; align-items: baseline; text-decoration: none; font-weight: 700; font-size: 15px; padding: 12px 20px; border-radius: 999px; border: 1px solid var(--cinza-300); background: var(--branco); transition: border-color .15s; }
+  .ancoras a .indice { color: var(--cinza-500); }
   .ancoras a:hover { border-color: var(--preto); }
   .modulo { scroll-margin-top: 76px; }
-  @media (min-width: 900px) { .invertido > .stack { order: 2; } }
-  .recursos { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 12px; }
-  .recursos li { display: flex; gap: 12px; align-items: baseline; font-weight: 600; }
-  .recursos li::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--amarelo); transform: translateY(-2px); }
-  .integracoes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-  .integracoes li { padding: 22px; border-radius: var(--raio-m); background: var(--grafite); font-weight: 700; }
+    .mod-resumo { font-size: 1.1rem; }
+  .modulo :global(.mod-arcos) { width: 100%; height: 100%; right: 0; top: 0; color: #ffffff14; }
+  .modulo :global(.mod-pontos) { width: 60%; height: 50%; right: 0; top: 0; color: var(--cinza-300); }
+  .cinza-c { background: var(--cinza-100); }
+  .mod-midia { justify-content: center; }
+  .recurso { min-height: 150px; }
+  .recurso-texto { font-size: clamp(1.2rem, 1.8vw, 1.6rem); font-weight: 750; letter-spacing: -0.03em; line-height: 1.15; }
+  .integracoes { overflow: hidden; }
+  .integracoes :global(.int-grade) { inset: 0; width: 100%; height: 100%; color: #ffffff0a; }
+  .int-topo { gap: 16px; justify-content: flex-start; min-height: 0; }
+  .int-item { min-height: 140px; }
+  .int-nome { font-size: clamp(1.3rem, 2.2vw, 2rem); font-weight: 800; letter-spacing: -0.04em; }
+  .int-cta { min-height: 0; align-items: flex-start; }
 </style>

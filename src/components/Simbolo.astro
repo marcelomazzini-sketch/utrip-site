@@ -1,8 +1,0 @@
----
-/** Símbolo "U" da Utrip, inline para herdar `color`. */
-import svg from '../../public/brand/utrip-simbolo.svg?raw';
-interface Props { class?: string; titulo?: string }
-const { class: cls = '', titulo } = Astro.props;
-const html = svg.replace('<svg ', `<svg class="${cls}" ${titulo ? `role="img" aria-label="${titulo}"` : 'aria-hidden="true"'} `);
----
-<Fragment set:html={html} />

@@ -1,6 +1,6 @@
 ---
 import Logo from './Logo.astro';
-import Simbolo from './Simbolo.astro';
+import Grafismo from './Grafismo.astro';
 import { ctaHref, reader, type Settings } from '../lib/content';
 interface Props { settings: Settings }
 const { settings } = Astro.props;
@@ -9,7 +9,7 @@ const r = settings.rodape;
 const ano = new Date().getFullYear();
 ---
 <footer class="rodape escuro">
-  <Simbolo class="rodape-grafismo" />
+  <Grafismo tipo="arcos" class="rodape-arcos" />
   <div class="container">
     <div class="topo">
       <div class="sobre">
@@ -54,7 +54,7 @@ const ano = new Date().getFullYear();
 
 <style>
   .rodape { position: relative; overflow: hidden; padding: 96px 0 40px; }
-  .rodape :global(.rodape-grafismo) { position: absolute; width: 520px; right: -120px; bottom: -200px; color: #ffffff08; pointer-events: none; }
+  .rodape :global(.rodape-arcos) { width: 520px; height: 520px; right: 0; top: 0; color: #ffffff12; }
   .topo { display: grid; gap: 56px; grid-template-columns: 1fr; padding-bottom: 64px; border-bottom: 1px solid #ffffff1a; }
   @media (min-width: 900px) { .topo { grid-template-columns: 1.1fr 2fr; } }
   .sobre { display: grid; gap: 20px; align-content: start; max-width: 340px; }
