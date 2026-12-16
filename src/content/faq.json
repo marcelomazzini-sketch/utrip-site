@@ -11,13 +11,18 @@
       "naHome": true
     },
     {
+      "pergunta": "Como funciona o teste grátis?",
+      "resposta": "Resposta a definir: duração do teste, se pede cartão de crédito e o que acontece ao final do período.",
+      "naHome": true
+    },
+    {
       "pergunta": "Existe fidelidade ou multa de cancelamento?",
       "resposta": "Resposta a definir com o time comercial.",
       "naHome": true
     },
     {
       "pergunta": "Quais formas de pagamento o hóspede pode usar?",
-      "resposta": "Pix, cartão de crédito e parcelamento, pelo Utrippay.",
+      "resposta": "Pix, cartão de crédito e parcelamento, direto no checkout da reserva.",
       "naHome": true
     },
     {

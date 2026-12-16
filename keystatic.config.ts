@@ -270,6 +270,22 @@ export default config({
           label: 'Destaques do topo (3 frases curtas)',
           itemLabel: (p) => p.value,
         }),
+        trial: fields.object(
+          {
+            mostrar: fields.checkbox({ label: 'Mostrar bloco de teste grátis', defaultValue: true }),
+            titulo: fields.text({ label: 'Título (ex.: Teste grátis por 14 dias.)', multiline: true }),
+            texto: fields.text({ label: 'Texto', multiline: true }),
+            cta: fields.object(
+              {
+                texto: fields.text({ label: 'Texto do botão' }),
+                acao: fields.select({ label: 'Destino', options: [{ label: 'Testar grátis (trial)', value: 'trial' }], defaultValue: 'trial' }),
+              },
+              { label: 'Botão' }
+            ),
+          },
+          { label: 'Teste grátis (Free Trial)' }
+        ),
+        textoTrialNosPlanos: fields.text({ label: 'Link abaixo do botão de cada plano', defaultValue: 'ou comece pelo teste grátis' }),
         mostrarAnual: fields.checkbox({ label: 'Mostrar opção mensal/anual', defaultValue: true }),
         rotuloDescontoAnual: fields.text({ label: 'Selo do anual (ex.: 2 meses grátis)' }),
         planos: fields.array(

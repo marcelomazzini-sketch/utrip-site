@@ -1,12 +1,24 @@
 ---
 import CtaBotao from './CtaBotao.astro';
-import { reader, type Settings } from '../lib/content';
+import Grafismo from './Grafismo.astro';
+import { reader, ctaHref, tituloHtml, type Settings } from '../lib/content';
 interface Props { settings: Settings }
 const { settings } = Astro.props;
 const p = await reader.singletons.planos.readOrThrow();
 const numerico = (v: string) => /^\d[\d.,]*$/.test(v.trim());
+const trialHref = ctaHref(settings, 'trial').href;
 ---
 <div class="planos" data-planos>
+  {p.trial?.mostrar && (
+    <div class="trial">
+      <Grafismo tipo="arcos" class="trial-arcos" />
+      <p class="trial-titulo" set:html={tituloHtml(p.trial.titulo)} />
+      <div class="trial-lado">
+        <p class="trial-texto">{p.trial.texto}</p>
+        <CtaBotao cta={p.trial.cta} settings={settings} variante="escuro" />
+      </div>
+    </div>
+  )}
   {p.mostrarAnual && (
     <div class="ciclo" role="group" aria-label="Ciclo de cobrança">
       <button type="button" data-ciclo="mensal" aria-pressed="true">Mensal</button>
@@ -26,7 +38,12 @@ const numerico = (v: string) => /^\d[\d.,]*$/.test(v.trim());
             <strong class="texto" data-valor>{plano.precoMensal}</strong>
           )}
         </div>
-        <CtaBotao cta={plano.cta} settings={settings} plano={plano.slug} variante={plano.destaque ? 'primario' : 'escuro'} class="cta-plano" />
+        <div class="ctas-plano">
+          <CtaBotao cta={plano.cta} settings={settings} plano={plano.slug} variante={plano.destaque ? 'primario' : 'escuro'} class="cta-plano" />
+          {plano.cta.acao === 'contratar' && p.trial?.mostrar && p.textoTrialNosPlanos && (
+            <a href={trialHref} class="link-trial" data-externo data-evento={`click_trial_plano_${plano.slug}`} data-acao="trial" data-plano={plano.slug}>{p.textoTrialNosPlanos}</a>
+          )}
+        </div>
         <ul>
           {plano.recursos.map((r) => <li>{r}</li>)}
         </ul>
@@ -53,6 +70,17 @@ const numerico = (v: string) => /^\d[\d.,]*$/.test(v.trim());
   .preco small { font-size: 15px; font-weight: 600; color: var(--cinza-500); }
   .escuro .preco small { color: #a3a3a3; }
   .plano :global(.cta-plano) { width: 100%; }
+  .ctas-plano { display: grid; gap: 12px; justify-items: center; }
+  .link-trial { font-size: 14px; font-weight: 700; text-decoration: none; box-shadow: inset 0 -2px 0 var(--amarelo); }
+  .link-trial:hover { box-shadow: inset 0 -1.2em 0 var(--amarelo); color: var(--preto); }
+
+  .trial { position: relative; overflow: hidden; isolation: isolate; width: 100%; display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; align-items: center; margin-bottom: 40px; padding: clamp(32px, 4vw, 48px); border-radius: var(--raio-l); background: var(--amarelo); color: var(--preto); }
+  .trial > :not(.grafismo) { position: relative; z-index: 1; }
+  .trial :global(.trial-arcos) { width: 50%; height: 100%; right: 0; top: 0; color: #0a0a0a1f; }
+  .trial-titulo { font-size: clamp(2rem, 4vw, 3.4rem); font-weight: 800; letter-spacing: -0.05em; line-height: 1; }
+  .trial-lado { display: grid; gap: 20px; justify-items: start; }
+  .trial-texto { font-size: 17px; font-weight: 600; max-width: 34ch; }
+  @media (max-width: 760px) { .trial { grid-template-columns: 1fr; } }
   ul { list-style: none; padding: 22px 0 0; margin: 0; display: grid; gap: 12px; border-top: 1px solid var(--cinza-300); font-size: 15px; }
   .escuro ul { border-color: #ffffff1f; }
   ul { gap: 0; padding-top: 6px; }

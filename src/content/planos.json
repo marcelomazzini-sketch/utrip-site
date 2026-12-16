@@ -6,10 +6,20 @@
   "titulo": "Planos simples,\nsem surpresa",
   "subtitulo": "Escolha o plano do tamanho do seu hotel. Troque quando quiser.",
   "destaques": [
+    "Teste grátis por 00 dias",
     "Sem fidelidade",
-    "Troque de plano quando quiser",
-    "Teste antes de contratar"
+    "Troque de plano quando quiser"
   ],
+  "trial": {
+    "mostrar": true,
+    "titulo": "Teste grátis\npor 00 dias.",
+    "texto": "Use a plataforma completa com o seu hotel antes de escolher um plano.",
+    "cta": {
+      "texto": "Começar teste grátis",
+      "acao": "trial"
+    }
+  },
+  "textoTrialNosPlanos": "ou comece pelo teste grátis",
   "mostrarAnual": true,
   "rotuloDescontoAnual": "2 meses grátis",
   "planos": [
@@ -24,7 +34,7 @@
       "seloDestaque": "",
       "recursos": [
         "Motor de reservas",
-        "Utrippay",
+        "Pagamentos online",
         "Até 00 quartos",
         "Suporte por e-mail"
       ],

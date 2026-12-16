@@ -16,7 +16,7 @@
       "texto": "Ver planos",
       "acao": "planos"
     },
-    "nota": "Sem fidelidade. Comece em minutos.",
+    "nota": "Teste grátis por 00 dias. Sem fidelidade.",
     "midia": {
       "tipo": "browser",
       "imagem": null,
@@ -67,7 +67,7 @@
     "selo": "Tudo integrado",
     "titulo": "Uma plataforma.\nVenda, pagamento e gestão.",
     "texto": "As soluções da Utrip agora trabalham juntas, numa única assinatura.",
-    "frase": "1 assinatura.\n3 soluções.\nZero conciliação.",
+    "frase": "1 assinatura.\n3 soluções.\nUm só painel.",
     "modulos": [
       {
         "nome": "Motor de reservas",
@@ -80,13 +80,13 @@
         }
       },
       {
-        "nome": "Utrippay",
-        "texto": "Meio de pagamento feito para a hotelaria. Pix, cartão e parcelamento, sem conciliação com terceiros.",
+        "nome": "Pagamentos online",
+        "texto": "Pix, cartão e parcelamento integrados à reserva, com confirmação automática.",
         "midia": {
           "tipo": "phone",
           "imagem": null,
           "videoUrl": null,
-          "legenda": "Checkout Utrippay no celular"
+          "legenda": "Checkout de pagamento no celular"
         }
       },
       {
