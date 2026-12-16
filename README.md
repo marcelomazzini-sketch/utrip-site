@@ -94,6 +94,20 @@ Em produção, o CMS grava no GitHub: cada edição vira um commit numa branch `
 3. No GitHub App criado, adicione a callback de produção: `https://SEU-DOMINIO/api/keystatic/github/oauth/callback`.
 4. Quem for editar precisa ter acesso de escrita ao repositório.
 
+## Rascunho, prévia e publicação
+
+| Etapa | Onde | O que acontece |
+|---|---|---|
+| 1. Criar rascunho | `/publicar` → **Novo rascunho** | Cria a branch `conteudo/<nome>` a partir da `main` e abre o CMS nela |
+| 2. Editar | CMS (`/keystatic/branch/conteudo%2F<nome>`) | Cada **Save** vira um commit no rascunho. O site publicado não muda |
+| 3. Ver prévia | Botão **Preview** (no topo de cada página do CMS) ou **Ver prévia** no painel | `/previa` espera o deploy de prévia da Vercel com o último commit e abre a página. Uma faixa preta indica que é uma prévia |
+| 4. Publicar | `/publicar` → **Publicar no site** (ou **Revisar e publicar**, na faixa da prévia) | Faz o merge do rascunho na `main` e apaga a branch. A Vercel publica em 1 a 2 minutos |
+
+- O painel `/publicar` usa o login do CMS (cookie do Keystatic) para chamar a API do GitHub em nome de quem está editando.
+- Editar direto na `main`, sem rascunho, publica na hora.
+- **Endereço da prévia:** é calculado a partir de `VERCEL_BRANCH_URL`. Se a conta da Vercel usar outro padrão, defina `PREVIA_URL_MODELO`, por exemplo `https://utrip-site-git-{branch}-minha-conta.vercel.app`.
+- **Proteção de deploy da Vercel:** por padrão, as prévias exigem login na Vercel. Para que editores sem conta na Vercel vejam as prévias, desative em *Settings → Deployment Protection → Vercel Authentication* (ou deixe ativo, se todos tiverem acesso ao time).
+
 ## Páginas legais e FAQ
 
 - `/legal/politica-de-privacidade` e `/legal/termos-de-uso` são linkadas **apenas no rodapé**. Cada página tem um sumário fixo, gerado a partir dos títulos `## N. Título`.

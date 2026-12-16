@@ -1,3 +1,4 @@
+import { createElement } from 'react';
 import { config, fields, singleton, collection } from '@keystatic/core';
 
 /**
@@ -16,6 +17,9 @@ const storage = usarGithub
       branchPrefix: 'conteudo/',
     } as const)
   : ({ kind: 'local' } as const);
+
+/** Botão "Preview" do CMS: abre a prévia do rascunho (ou a página publicada, na main). */
+const previa = (pagina: string) => `/previa?branch={branch}&to=${pagina}`;
 
 /* ---------- campos reutilizáveis ---------- */
 
@@ -46,9 +50,9 @@ const midia = (label: string, dir: string) =>
         label: 'URL do vídeo',
         description: 'YouTube, Vimeo ou arquivo .mp4. Usado apenas quando o tipo é Vídeo.',
       }),
-      legenda: fields.text({ label: 'Texto alternativo / legenda' }),
+      legenda: fields.text({ label: 'Texto alternativo / legenda', description: 'Descreve a imagem para leitores de tela e buscadores.' }),
     },
-    { label }
+    { label, layout: [12, 12, 6, 6] }
   );
 
 const cta = (label: string, defaultAcao: string) =>
@@ -68,7 +72,7 @@ const cta = (label: string, defaultAcao: string) =>
         defaultValue: defaultAcao,
       }),
     },
-    { label }
+    { label, layout: [6, 6] }
   );
 
 const seo = fields.object(
@@ -76,7 +80,7 @@ const seo = fields.object(
     titulo: fields.text({ label: 'Título SEO (até 60 caracteres)' }),
     descricao: fields.text({ label: 'Descrição SEO (até 160 caracteres)', multiline: true }),
   },
-  { label: 'SEO da página' }
+  { label: 'SEO · como a página aparece no Google', layout: [12, 12] }
 );
 
 /* ---------- configuração ---------- */
@@ -84,7 +88,16 @@ const seo = fields.object(
 export default config({
   storage,
   ui: {
-    brand: { name: 'Utrip — Site' },
+    brand: {
+      name: 'Utrip · Site',
+      mark: ({ colorScheme }) =>
+        createElement('img', {
+          src: colorScheme === 'dark' ? '/brand/utrip-simbolo-branco.svg' : '/brand/utrip-simbolo-preto.svg',
+          alt: '',
+          height: 22,
+          width: 22,
+        }),
+    },
     navigation: {
       Geral: ['configuracoes'],
       Páginas: ['home', 'produto', 'planos', 'faq', 'contato'],
@@ -94,6 +107,7 @@ export default config({
   },
   singletons: {
     configuracoes: singleton({
+      previewUrl: previa('/'),
       label: 'Configurações e links',
       path: 'src/content/configuracoes',
       format: { data: 'json' },
@@ -109,7 +123,7 @@ export default config({
             }),
             vendas: fields.url({ label: 'Falar com vendas (WhatsApp, agenda ou formulário)' }),
           },
-          { label: 'Links de redirecionamento' }
+          { label: 'Links de redirecionamento', description: 'Endereços do sistema usados pelos botões do site.', layout: [6, 6, 6, 6] }
         ),
         repassarUtm: fields.checkbox({
           label: 'Repassar UTMs da visita para os links do sistema',
@@ -124,7 +138,7 @@ export default config({
             instagram: fields.url({ label: 'Instagram' }),
             linkedin: fields.url({ label: 'LinkedIn' }),
           },
-          { label: 'Rodapé' }
+          { label: 'Rodapé', layout: [12, 12, 6, 6] }
         ),
         seoPadrao: seo,
         gtmId: fields.text({ label: 'ID do Google Tag Manager (GTM-XXXX)', description: 'Opcional.' }),
@@ -132,11 +146,11 @@ export default config({
     }),
 
     home: singleton({
+      previewUrl: previa('/'),
       label: 'Home',
       path: 'src/content/home',
       format: { data: 'json' },
       schema: {
-        seo,
         hero: fields.object(
           {
             selo: fields.text({ label: 'Selo acima do título' }),
@@ -151,14 +165,14 @@ export default config({
             nota: fields.text({ label: 'Nota abaixo dos botões' }),
             midia: midia('Mídia do hero', 'home'),
           },
-          { label: 'Hero (topo)' }
+          { label: '01 · Topo da página (hero)', description: 'Primeira tela: título grande, botões e o print do sistema sobre a faixa preta.', layout: [12, 12, 12, 12, 6, 6, 12, 12] }
         ),
         numeros: fields.array(
           fields.object({
-            valor: fields.text({ label: 'Valor' }),
+            valor: fields.text({ label: 'Valor', description: 'Curto: 120+, R$ 3 mi, 24/7' }),
             rotulo: fields.text({ label: 'Rótulo' }),
-          }),
-          { label: 'Números', itemLabel: (p) => `${p.fields.valor.value} — ${p.fields.rotulo.value}` }
+          }, { layout: [4, 8] }),
+          { label: '02 · Números (faixa preta)', description: 'Blocos logo abaixo do print. O primeiro número aparece maior e também na seção de depoimentos.', itemLabel: (p) => `${p.fields.valor.value} — ${p.fields.rotulo.value}` }
         ),
         clientes: fields.object(
           {
@@ -171,7 +185,7 @@ export default config({
               { label: 'Logos', itemLabel: (p) => p.fields.nome.value }
             ),
           },
-          { label: 'Clientes' }
+          { label: '03 · Logos de clientes', description: 'Faixa com logos em cinza. Sem logos, aparecem espaços reservados.' }
         ),
         problema: fields.object(
           {
@@ -184,7 +198,7 @@ export default config({
               { label: 'Dores', itemLabel: (p) => p.fields.titulo.value }
             ),
           },
-          { label: 'Seção Problema' }
+          { label: '04 · Problema (fundo preto)', description: 'Título à esquerda e as dores numeradas 01, 02 e 03.' }
         ),
         solucao: fields.object(
           {
@@ -201,7 +215,7 @@ export default config({
               { label: 'Módulos', itemLabel: (p) => p.fields.nome.value }
             ),
           },
-          { label: 'Seção Solução' }
+          { label: '05 · Solução (blocos dos módulos)', description: 'Blocos com os módulos e o bloco amarelo com a frase de destaque. Em seguida vem a faixa "Um dia no hotel", montada automaticamente a partir das Rotinas.' }
         ),
         passos: fields.object(
           {
@@ -214,7 +228,7 @@ export default config({
               { label: 'Passos', itemLabel: (p) => p.fields.titulo.value }
             ),
           },
-          { label: 'Como funciona' }
+          { label: '07 · Como funciona (passos)', description: 'Passos numerados com números grandes.' }
         ),
         demo: fields.object(
           {
@@ -222,16 +236,16 @@ export default config({
             texto: fields.text({ label: 'Texto', multiline: true }),
             midia: midia('Vídeo/demo', 'home'),
           },
-          { label: 'Demo em vídeo' }
+          { label: '08 · Demonstração em vídeo', description: 'Faixa preta com o vídeo. Escolha o tipo Vídeo e informe a URL.' }
         ),
         depoimentos: fields.array(
           fields.object({
-            texto: fields.text({ label: 'Depoimento', multiline: true }),
+            texto: fields.text({ label: 'Depoimento', multiline: true, description: 'Curto e com um resultado concreto. O primeiro aparece em destaque.' }),
             nome: fields.text({ label: 'Nome' }),
             cargo: fields.text({ label: 'Cargo e hotel' }),
             foto: imagem('Foto', 'depoimentos'),
           }),
-          { label: 'Depoimentos', itemLabel: (p) => p.fields.nome.value }
+          { label: '09 · Depoimentos', itemLabel: (p) => p.fields.nome.value }
         ),
         ctaFinal: fields.object(
           {
@@ -240,32 +254,34 @@ export default config({
             ctaPrimario: cta('Botão principal', 'trial'),
             ctaSecundario: cta('Botão secundário', 'vendas'),
           },
-          { label: 'Chamada final' }
+          { label: '12 · Chamada final', description: 'Última seção antes do rodapé. Antes dela aparecem Planos (10) e FAQ (11), editados nas páginas próprias.' }
         ),
+        seo,
       },
     }),
 
     produto: singleton({
+      previewUrl: previa('/produto'),
       label: 'Produto',
       path: 'src/content/produto',
       format: { data: 'json' },
       schema: {
-        seo,
         selo: fields.text({ label: 'Selo' }),
         titulo: fields.text({ label: 'Título', multiline: true }),
         subtitulo: fields.text({ label: 'Subtítulo', multiline: true }),
         rotuloFuncionalidades: fields.text({ label: 'Aba 1 (rótulo)', defaultValue: 'Por funcionalidade' }),
         rotuloRotinas: fields.text({ label: 'Aba 2 (rótulo)', defaultValue: 'Por rotina do hotel' }),
         introRotinas: fields.text({ label: 'Texto de introdução das rotinas', multiline: true }),
+        seo,
       },
     }),
 
     planos: singleton({
+      previewUrl: previa('/planos'),
       label: 'Planos e preços',
       path: 'src/content/planos',
       format: { data: 'json' },
       schema: {
-        seo,
         titulo: fields.text({ label: 'Título', multiline: true }),
         subtitulo: fields.text({ label: 'Subtítulo', multiline: true }),
         destaques: fields.array(fields.text({ label: 'Destaque' }), {
@@ -305,19 +321,20 @@ export default config({
               itemLabel: (p) => p.value,
             }),
             cta: cta('Botão', 'contratar'),
-          }),
+          }, { layout: [6, 6, 12, 4, 4, 4, 6, 6, 12, 12] }),
           { label: 'Planos', itemLabel: (p) => p.fields.nome.value }
         ),
         nota: fields.text({ label: 'Nota abaixo dos planos', multiline: true }),
+        seo,
       },
     }),
 
     faq: singleton({
+      previewUrl: previa('/faq'),
       label: 'FAQ',
       path: 'src/content/faq',
       format: { data: 'json' },
       schema: {
-        seo,
         titulo: fields.text({ label: 'Título' }),
         subtitulo: fields.text({ label: 'Subtítulo', multiline: true }),
         perguntas: fields.array(
@@ -341,15 +358,16 @@ export default config({
           }),
           { label: 'Perguntas', itemLabel: (p) => `${p.fields.categoria.value} · ${p.fields.pergunta.value}` }
         ),
+        seo,
       },
     }),
 
     contato: singleton({
+      previewUrl: previa('/contato'),
       label: 'Contato / Vendas',
       path: 'src/content/contato',
       format: { data: 'json' },
       schema: {
-        seo,
         titulo: fields.text({ label: 'Título', multiline: true }),
         texto: fields.text({ label: 'Texto', multiline: true }),
         canais: fields.array(
@@ -360,12 +378,14 @@ export default config({
           }),
           { label: 'Canais', itemLabel: (p) => p.fields.rotulo.value }
         ),
+        seo,
       },
     }),
   },
 
   collections: {
     funcionalidades: collection({
+      previewUrl: previa('/funcionalidades/{slug}'),
       label: 'Funcionalidades (grupos)',
       slugField: 'nome',
       path: 'src/content/funcionalidades/*',
@@ -390,6 +410,7 @@ export default config({
       },
     }),
     rotinas: collection({
+      previewUrl: previa('/rotinas/{slug}'),
       label: 'Rotinas do hotel',
       slugField: 'nome',
       path: 'src/content/rotinas/*',
@@ -429,6 +450,7 @@ export default config({
       },
     }),
     legal: collection({
+      previewUrl: previa('/legal/{slug}'),
       label: 'Páginas legais',
       slugField: 'titulo',
       path: 'src/content/legal/*',

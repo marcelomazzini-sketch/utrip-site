@@ -4,12 +4,21 @@ import Cabecalho from '../components/Cabecalho.astro';
 import Rodape from '../components/Rodape.astro';
 import { getSettings } from '../lib/content';
 
-interface Props { titulo?: string | null; descricao?: string | null }
+interface Props { titulo?: string | null; descricao?: string | null; semIndex?: boolean }
 const settings = await getSettings();
 const titulo = Astro.props.titulo || settings.seoPadrao.titulo;
 const descricao = Astro.props.descricao || settings.seoPadrao.descricao;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const gtm = settings.gtmId?.trim();
+
+// Informações do deploy (Vercel). Em prévias de rascunho, mostramos uma faixa fixa.
+const venv = (k: string) => (typeof process !== 'undefined' ? process.env[k] : undefined);
+const commit = venv('VERCEL_GIT_COMMIT_SHA') ?? '';
+const branchDeploy = venv('VERCEL_GIT_COMMIT_REF') ?? '';
+const ehPrevia = venv('VERCEL_ENV') === 'preview';
+const producao = venv('VERCEL_PROJECT_PRODUCTION_URL') ? `https://${venv('VERCEL_PROJECT_PRODUCTION_URL')}` : '';
+const nomeRascunho = branchDeploy.replace(/^conteudo\//, '');
+const ehRascunho = ehPrevia && branchDeploy.startsWith('conteudo/');
 ---
 <!doctype html>
 <html lang="pt-BR">
@@ -26,6 +35,8 @@ const gtm = settings.gtmId?.trim();
     <meta property="og:description" content={descricao} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content="pt_BR" />
+    {(Astro.props.semIndex || ehPrevia) && <meta name="robots" content="noindex, nofollow" />}
+    {commit && <meta name="utrip-commit" content={commit} />}
     <script is:inline>window.dataLayer = window.dataLayer || [];</script>
     {gtm && (
       <script is:inline define:vars={{ gtm }}>
@@ -40,6 +51,18 @@ const gtm = settings.gtmId?.trim();
       <slot />
     </main>
     <Rodape settings={settings} />
+
+    {ehPrevia && (
+      <aside class="faixa-previa" aria-label="Aviso de prévia">
+        <p><strong>Prévia</strong>{ehRascunho ? <> do rascunho <em>{nomeRascunho}</em></> : <> da branch <em>{branchDeploy}</em></>} · ainda não publicado</p>
+        {producao && ehRascunho && (
+          <div class="faixa-acoes">
+            <a href={`${producao}/keystatic/branch/${encodeURIComponent(branchDeploy)}`}>Continuar editando</a>
+            <a href={`${producao}/publicar#${encodeURIComponent(branchDeploy)}`} class="faixa-publicar">Revisar e publicar</a>
+          </div>
+        )}
+      </aside>
+    )}
 
     <script is:inline define:vars={{ repassar: settings.repassarUtm }}>
       // Repassa UTMs da visita (guardadas na sessão) para os links do sistema e registra cliques no dataLayer.

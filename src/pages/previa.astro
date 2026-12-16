@@ -1,0 +1,91 @@
+---
+/**
+ * /previa?branch=conteudo/x&to=/planos
+ * Usado pelo botão "Preview" do CMS. Espera o deploy de prévia ficar pronto
+ * (com o último commit do rascunho) e redireciona para ele.
+ */
+import Painel from '../layouts/Painel.astro';
+import { urlPrevia, tokenDoCms, gh, BRANCH_PRINCIPAL, slugBranch } from '../lib/publicacao';
+export const prerender = false;
+
+const params = Astro.url.searchParams;
+const branch = params.get('branch') || BRANCH_PRINCIPAL;
+const to = (params.get('to') || '/').startsWith('/') ? params.get('to') || '/' : '/';
+
+if (branch === BRANCH_PRINCIPAL) return Astro.redirect(to);
+
+const base = urlPrevia(branch);
+let estado: 'sem-endereco' | 'gerando' | 'pronto' | 'protegido' = 'sem-endereco';
+let destino = '';
+
+if (base) {
+  destino = `${base}${to}`;
+  // último commit do rascunho (se o usuário estiver logado no CMS)
+  let shaEsperado: string | null = null;
+  const token = tokenDoCms(Astro.cookies);
+  if (token) {
+    const r = await gh(token, `/branches/${branch}`);
+    if (r.ok) shaEsperado = r.dados?.commit?.sha ?? null;
+  }
+  try {
+    const resp = await fetch(destino, { redirect: 'manual', headers: { 'User-Agent': 'utrip-previa' } });
+    if (resp.status === 401 || resp.status === 403 || (resp.status >= 300 && resp.status < 400)) {
+      estado = 'protegido'; // proteção de deploy da Vercel: não dá para conferir, só redirecionar
+    } else if (resp.ok) {
+      const html = await resp.text();
+      const sha = html.match(/<meta name="utrip-commit" content="([0-9a-f]+)"/)?.[1];
+      estado = !shaEsperado || !sha || sha === shaEsperado ? 'pronto' : 'gerando';
+    } else {
+      estado = 'gerando';
+    }
+  } catch {
+    estado = 'gerando';
+  }
+  if (estado === 'pronto' || estado === 'protegido') return Astro.redirect(destino);
+}
+const nome = branch.replace(/^conteudo\//, '');
+---
+<Painel titulo="Gerando prévia — Utrip">
+  {estado === 'gerando' && <meta slot="head" http-equiv="refresh" content="8" />}
+  <section class="previa">
+    <div class="container">
+      {estado === 'gerando' ? (
+        <div class="caixa">
+          <span class="selo">Prévia do rascunho · {nome}</span>
+          <h1 class="titulo">Gerando a prévia<span class="pontos" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></h1>
+          <p class="lead">A Vercel está montando o site com as suas alterações. Isso leva de 1 a 2 minutos e esta página abre a prévia sozinha quando ela estiver pronta.</p>
+          <ol class="etapas">
+            <li class="feito"><span class="indice">01</span>Alterações salvas no rascunho</li>
+            <li class="atual"><span class="indice">02</span>Montando a prévia</li>
+            <li><span class="indice">03</span>Abrir a página</li>
+          </ol>
+          <p class="muted pequeno">Se demorar mais de 3 minutos, <a href={destino}>abra o endereço da prévia</a> ou confira em Deployments na Vercel.</p>
+        </div>
+      ) : (
+        <div class="caixa">
+          <span class="selo">Prévia</span>
+          <h1 class="titulo">Não foi possível montar o endereço da prévia</h1>
+          <p class="lead">Defina a variável <code>PREVIA_URL_MODELO</code> na Vercel, por exemplo <code>https://utrip-site-git-{'{branch}'}-SUA-CONTA.vercel.app</code>, e publique de novo.</p>
+          <p class="muted pequeno">Rascunho: {branch} · slug: {slugBranch(branch)}</p>
+        </div>
+      )}
+    </div>
+  </section>
+</Painel>
+<style>
+  .previa { padding: clamp(80px, 12vw, 160px) 0; background: var(--cinza-100); }
+  .caixa { max-width: 760px; display: grid; gap: 24px; }
+  .titulo { font-size: clamp(2.4rem, 5vw, 4rem); font-weight: 800; letter-spacing: -0.05em; line-height: 1; }
+  .pontos i { font-style: normal; animation: piscar 1.2s infinite; }
+  .pontos i:nth-child(2) { animation-delay: .2s; }
+  .pontos i:nth-child(3) { animation-delay: .4s; }
+  @keyframes piscar { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+  .etapas { list-style: none; margin: 8px 0; padding: 0; display: grid; border-top: 2px solid var(--preto); }
+  .etapas li { display: flex; gap: 16px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--cinza-300); font-weight: 700; color: var(--cinza-500); }
+  .etapas .feito { color: var(--preto); }
+  .etapas .feito .indice { color: var(--cinza-500); text-decoration: line-through; }
+  .etapas .atual { color: var(--preto); }
+  .etapas .atual .indice { background: var(--amarelo); padding: 2px 6px; border-radius: 6px; }
+  .pequeno { font-size: 14px; }
+  code { font-size: .85em; background: var(--branco); padding: 2px 6px; border-radius: 6px; }
+</style>

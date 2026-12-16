@@ -1,0 +1,301 @@
+---
+/**
+ * Painel de publicação: rascunhos (branches conteudo/*), prévia e publicação.
+ * Usa o login do CMS (cookie do Keystatic) para falar com o GitHub em nome do editor.
+ */
+import Painel from '../layouts/Painel.astro';
+import Grafismo from '../components/Grafismo.astro';
+import {
+  REPO, BRANCH_PRINCIPAL, PREFIXO, tokenDoCms, gh, nomeAmigavel, nomeParaBranch, mesmaOrigem, urlPrevia,
+} from '../lib/publicacao';
+export const prerender = false;
+
+const token = tokenDoCms(Astro.cookies);
+const cms = (branch?: string) => (branch ? `/keystatic/branch/${encodeURIComponent(branch)}` : '/keystatic');
+const voltar = (q: Record<string, string>) => Astro.redirect(`/publicar?${new URLSearchParams(q)}`, 303);
+
+/* ---------- ações (POST) ---------- */
+if (Astro.request.method === 'POST') {
+  if (!token) return voltar({ erro: 'login' });
+  if (!mesmaOrigem(Astro.request)) return voltar({ erro: 'origem' });
+  const form = await Astro.request.formData();
+  const acao = String(form.get('acao') || '');
+  const branch = String(form.get('branch') || '');
+  const valida = branch.startsWith(PREFIXO);
+
+  if (acao === 'criar') {
+    const nova = nomeParaBranch(String(form.get('nome') || ''));
+    if (!nova) return voltar({ erro: 'nome' });
+    const ref = await gh(token, `/git/ref/heads/${BRANCH_PRINCIPAL}`);
+    if (!ref.ok) return voltar({ erro: 'github', status: String(ref.status) });
+    const criar = await gh(token, '/git/refs', { method: 'POST', body: JSON.stringify({ ref: `refs/heads/${nova}`, sha: ref.dados.object.sha }) });
+    if (!criar.ok && criar.status !== 422) return voltar({ erro: 'github', status: String(criar.status) });
+    if (criar.status === 422) return voltar({ erro: 'existe', b: nova });
+    return Astro.redirect(cms(nova), 303);
+  }
+
+  if (acao === 'publicar' && valida) {
+    const nome = branch.slice(PREFIXO.length);
+    const m = await gh(token, '/merges', {
+      method: 'POST',
+      body: JSON.stringify({ base: BRANCH_PRINCIPAL, head: branch, commit_message: `Publica o rascunho "${nome}" (via painel do CMS)` }),
+    });
+    if (m.status === 409) return voltar({ erro: 'conflito', b: branch });
+    if (!m.ok) return voltar({ erro: 'github', status: String(m.status) });
+    await gh(token, `/git/refs/heads/${branch}`, { method: 'DELETE' });
+    return voltar({ ok: 'publicado', b: nome });
+  }
+
+  if (acao === 'descartar' && valida) {
+    const d = await gh(token, `/git/refs/heads/${branch}`, { method: 'DELETE' });
+    if (!d.ok) return voltar({ erro: 'github', status: String(d.status) });
+    return voltar({ ok: 'descartado', b: branch.slice(PREFIXO.length) });
+  }
+  return voltar({ erro: 'acao' });
+}
+
+/* ---------- dados (GET) ---------- */
+type Rascunho = {
+  branch: string; nome: string; frente: number; atras: number; data?: string; autor?: string;
+  arquivos: { nome: string; pagina: string | null }[]; previa: string | null;
+};
+let usuario: { login: string; nome: string; avatar: string } | null = null;
+let rascunhos: Rascunho[] = [];
+let sessaoExpirada = false;
+
+if (token) {
+  const u = await gh(token, 'https://api.github.com/user');
+  if (u.ok) {
+    usuario = { login: u.dados.login, nome: u.dados.name || u.dados.login, avatar: u.dados.avatar_url };
+    const b = await gh(token, `/branches?per_page=100`);
+    const lista: string[] = b.ok ? b.dados.map((x: any) => x.name).filter((n: string) => n.startsWith(PREFIXO)) : [];
+    rascunhos = await Promise.all(
+      lista.map(async (branch) => {
+        const c = await gh(token, `/compare/${BRANCH_PRINCIPAL}...${branch}`);
+        const commits = c.dados?.commits ?? [];
+        const ultimo = commits[commits.length - 1];
+        const vistos = new Set<string>();
+        const arquivos = (c.dados?.files ?? [])
+          .map((f: any) => nomeAmigavel(f.filename))
+          .filter((a: any) => (vistos.has(a.nome) ? false : (vistos.add(a.nome), true)));
+        return {
+          branch,
+          nome: branch.slice(PREFIXO.length),
+          frente: c.dados?.ahead_by ?? 0,
+          atras: c.dados?.behind_by ?? 0,
+          data: ultimo?.commit?.author?.date,
+          autor: ultimo?.author?.login ?? ultimo?.commit?.author?.name,
+          arquivos,
+          previa: urlPrevia(branch),
+        };
+      })
+    );
+    rascunhos.sort((a, b) => (b.data ?? '').localeCompare(a.data ?? ''));
+  } else {
+    sessaoExpirada = true;
+  }
+}
+
+const q = Astro.url.searchParams;
+const mensagens: Record<string, string> = {
+  publicado: `Rascunho "${q.get('b')}" publicado. O site é atualizado em 1 a 2 minutos.`,
+  descartado: `Rascunho "${q.get('b')}" descartado.`,
+};
+const erros: Record<string, string> = {
+  login: 'Sua sessão do CMS expirou. Entre de novo para continuar.',
+  origem: 'Ação bloqueada por segurança. Recarregue a página e tente de novo.',
+  nome: 'Dê um nome ao rascunho, por exemplo "preços de janeiro".',
+  existe: `Já existe um rascunho com esse nome.`,
+  conflito: 'Esse rascunho altera trechos que mudaram no site desde que ele foi criado. Abra o rascunho no CMS, confira os campos e salve de novo, ou peça ajuda ao time técnico.',
+  github: `O GitHub recusou a ação (código ${q.get('status')}). Verifique se você tem permissão de escrita no repositório.`,
+  acao: 'Ação inválida.',
+};
+const ok = q.get('ok') ? mensagens[q.get('ok')!] : null;
+const erro = q.get('erro') ? erros[q.get('erro')!] : null;
+const dataBr = (iso?: string) =>
+  iso ? new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }) : '';
+const n2 = (i: number) => String(i + 1).padStart(2, '0');
+const paginaPrevia = (r: Rascunho) => r.arquivos.find((a) => a.pagina)?.pagina ?? '/';
+---
+<Painel titulo="Publicação — CMS Utrip">
+  <section class="topo-pub">
+    <Grafismo tipo="grade" class="tp-grade" />
+    <div class="container tp-grade-layout">
+      <div class="tp-texto">
+        <span class="selo">CMS · Publicação</span>
+        <h1 class="tp-titulo">Edite, confira<br />e publique.</h1>
+        <p class="lead">As alterações ficam num <strong>rascunho</strong> até você publicar. Antes disso, dá para ver o site exatamente como vai ficar.</p>
+      </div>
+      {usuario ? (
+        <div class="tp-usuario">
+          <img src={usuario.avatar} alt="" width="44" height="44" />
+          <div><span class="indice muted">Conectado como</span><strong>{usuario.nome}</strong></div>
+          <a href={cms()} class="texto-link">Abrir CMS</a>
+        </div>
+      ) : null}
+    </div>
+    <div class="container">
+      <ol class="passos-pub">
+        <li><span class="numeral-m">01</span><strong>Crie um rascunho</strong><span class="muted">Dê um nome que explique a mudança.</span></li>
+        <li><span class="numeral-m">02</span><strong>Edite e veja a prévia</strong><span class="muted">Salve no CMS e clique em Preview.</span></li>
+        <li class="destaque"><span class="numeral-m">03</span><strong>Publique</strong><span class="muted">Um clique leva tudo para o site.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="secao corpo-pub">
+    <div class="container">
+      {ok && <p class="aviso ok" role="status">{ok}</p>}
+      {erro && <p class="aviso erro" role="alert">{erro} {q.get('erro') === 'login' && <a href={cms()}>Entrar no CMS</a>}</p>}
+
+      {!token || sessaoExpirada ? (
+        <div class="bento">
+          <div class="cel preta s-7 r-2 entrar">
+            <Grafismo tipo="arcos" class="en-arcos" />
+            <p class="en-titulo">Entre no CMS para<br />ver os rascunhos.</p>
+            <a href={cms()} class="btn btn-primario">Entrar com GitHub</a>
+          </div>
+          <div class="cel cinza-c s-5 r-2">
+            <span class="indice muted">Por que preciso entrar?</span>
+            <p>O painel usa o mesmo login do CMS para criar rascunhos e publicar em seu nome no GitHub. Depois de entrar, volte para esta página.</p>
+          </div>
+        </div>
+      ) : (
+        <div class="bento">
+          <form method="post" class="cel amarela s-12 novo">
+            <input type="hidden" name="acao" value="criar" />
+            <label for="nome" class="novo-rotulo">Novo rascunho</label>
+            <div class="novo-linha">
+              <input id="nome" name="nome" type="text" required maxlength="40" placeholder="Ex.: preços de janeiro" autocomplete="off" />
+              <button type="submit" class="btn btn-escuro">Criar e editar</button>
+            </div>
+            <p class="novo-dica">O rascunho começa igual ao site publicado. Tudo o que você salvar nele fica fora do ar até ser publicado.</p>
+          </form>
+
+          {rascunhos.length === 0 && (
+            <div class="cel branca s-12 vazio">
+              <p class="vazio-titulo">Nenhum rascunho em andamento.</p>
+              <p class="muted">Crie um rascunho acima para começar.</p>
+            </div>
+          )}
+
+          {rascunhos.map((r, i) => (
+            <article id={r.branch} class:list={['cel s-12 rascunho', i === 0 ? 'preta' : 'branca']}>
+              <header class="ra-topo">
+                <span class="numeral-m vazado">{n2(i)}</span>
+                <div class="ra-titulo">
+                  <h2>{r.nome}</h2>
+                  <p class="muted">
+                    {r.frente === 0 ? 'Sem alterações ainda' : `${r.frente} ${r.frente === 1 ? 'alteração salva' : 'alterações salvas'}`}
+                    {r.data && <> · última em {dataBr(r.data)}</>}
+                    {r.autor && <> · por {r.autor}</>}
+                  </p>
+                </div>
+              </header>
+              {r.arquivos.length > 0 && (
+                <div class="ra-arquivos">
+                  <span class="indice muted">O que muda</span>
+                  <ul>
+                    {r.arquivos.map((a) => (
+                      <li>{a.pagina ? <a href={`/previa?branch=${encodeURIComponent(r.branch)}&to=${encodeURIComponent(a.pagina)}`} target="_blank" rel="noopener">{a.nome}</a> : a.nome}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {r.atras > 0 && <p class="ra-nota">O site recebeu outras {r.atras} publicações desde que este rascunho foi criado. Confira a prévia antes de publicar.</p>}
+              <div class="ra-acoes">
+                <a href={cms(r.branch)} class:list={['btn btn-pequeno', i === 0 ? 'btn-secundario' : 'btn-secundario']}>Continuar editando</a>
+                {r.frente > 0 && (
+                  <a href={`/previa?branch=${encodeURIComponent(r.branch)}&to=${encodeURIComponent(paginaPrevia(r))}`} target="_blank" rel="noopener" class="btn btn-pequeno btn-secundario">Ver prévia</a>
+                )}
+                {r.frente > 0 && (
+                  <form method="post" data-confirmar={`Publicar o rascunho "${r.nome}" no site?`}>
+                    <input type="hidden" name="acao" value="publicar" />
+                    <input type="hidden" name="branch" value={r.branch} />
+                    <button type="submit" class="btn btn-pequeno btn-primario">Publicar no site</button>
+                  </form>
+                )}
+                <form method="post" data-confirmar={`Descartar o rascunho "${r.nome}"? As alterações dele serão perdidas.`} class="ra-descartar">
+                  <input type="hidden" name="acao" value="descartar" />
+                  <input type="hidden" name="branch" value={r.branch} />
+                  <button type="submit" class="texto-link">Descartar</button>
+                </form>
+              </div>
+            </article>
+          ))}
+
+          <div class="cel cinza-c s-12 dica">
+            <span class="indice muted">Edição direta</span>
+            <p>Editar no CMS sem criar um rascunho (branch <code>{BRANCH_PRINCIPAL}</code>) publica na hora, sem prévia. Use para correções pequenas e urgentes.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+</Painel>
+
+<style>
+  .topo-pub { position: relative; overflow: hidden; padding: clamp(56px, 8vw, 96px) 0 0; background: var(--cinza-100); }
+  .topo-pub :global(.tp-grade) { inset: 0; width: 100%; height: 100%; color: #0a0a0a0d; }
+  .tp-grade-layout { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: end; }
+  .tp-texto { display: grid; gap: 20px; max-width: 720px; }
+  .tp-titulo { font-size: clamp(2.6rem, 5.6vw, 4.6rem); font-weight: 800; letter-spacing: -0.05em; line-height: .98; }
+  .tp-usuario { display: flex; gap: 14px; align-items: center; padding: 14px 18px; border-radius: var(--raio-m); background: var(--branco); border: 1px solid var(--cinza-300); }
+  .tp-usuario img { border-radius: 50%; }
+  .tp-usuario div { display: grid; }
+  .passos-pub { position: relative; list-style: none; margin: 48px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--preto); }
+  .passos-pub li { display: grid; gap: 4px; padding: 24px 24px 32px 0; }
+  .passos-pub .numeral-m { font-size: 2.4rem; }
+  .passos-pub .destaque .numeral-m { color: var(--amarelo); -webkit-text-stroke: 1.5px var(--preto); }
+  .corpo-pub { padding-top: 56px; }
+  .aviso { margin-bottom: 20px; padding: 16px 20px; border-radius: var(--raio-m); font-weight: 600; }
+  .aviso.ok { background: var(--preto); color: var(--branco); }
+  .aviso.erro { background: #fff4c2; border: 1px solid var(--amarelo); }
+  .cinza-c { background: var(--cinza-100); }
+  .entrar { justify-content: space-between; }
+  .entrar :global(.en-arcos) { width: 60%; height: 100%; right: 0; top: 0; color: #ffffff14; }
+  .en-titulo { font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1.05; }
+  .entrar .btn { align-self: flex-start; }
+
+  .novo { gap: 14px; justify-content: flex-start; min-height: 0; }
+  .novo-rotulo { font-size: clamp(1.4rem, 2.4vw, 2rem); font-weight: 800; letter-spacing: -0.04em; }
+  .novo-linha { display: flex; gap: 10px; flex-wrap: wrap; }
+  .novo input { flex: 1; min-width: 240px; height: 52px; padding: 0 20px; border-radius: 999px; border: 1.5px solid var(--preto); background: var(--branco); font: inherit; font-size: 16px; }
+  .novo input:focus { outline: 3px solid var(--preto); outline-offset: 2px; }
+  .novo-dica { font-size: 14px; }
+
+  .vazio { min-height: 0; }
+  .vazio-titulo { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.03em; }
+
+  .rascunho { gap: 24px; min-height: 0; }
+  .ra-topo { display: flex; gap: 20px; align-items: flex-end; }
+  .ra-titulo { display: grid; gap: 4px; }
+  .ra-titulo h2 { font-size: clamp(1.5rem, 2.6vw, 2.2rem); letter-spacing: -0.04em; }
+  .ra-arquivos { display: grid; gap: 10px; }
+  .ra-arquivos ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .ra-arquivos li, .ra-arquivos a { font-size: 14px; font-weight: 700; }
+  .ra-arquivos li { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--cinza-300); }
+  .preta .ra-arquivos li { border-color: #ffffff2e; }
+  .ra-arquivos a { text-decoration: none; }
+  .ra-arquivos a:hover { box-shadow: inset 0 -2px 0 var(--amarelo); }
+  .ra-nota { font-size: 14px; padding: 10px 14px; border-left: 3px solid var(--amarelo); }
+  .ra-acoes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .ra-acoes form { display: contents; }
+  .preta .btn-secundario { border-color: #ffffff55; color: var(--branco); }
+  .preta .btn-secundario:hover { background: var(--branco); color: var(--preto); }
+  .ra-descartar button { margin-left: auto; background: none; border: 0; cursor: pointer; font: inherit; font-size: 14px; color: inherit; }
+  .dica { min-height: 0; gap: 8px; }
+  .dica p { font-size: 15px; }
+  code { font-size: .9em; padding: 1px 6px; border-radius: 6px; background: var(--branco); }
+  @media (max-width: 760px) {
+    .tp-grade-layout { grid-template-columns: 1fr; }
+    .passos-pub { grid-template-columns: 1fr; }
+    .passos-pub li { padding: 16px 0; border-bottom: 1px solid var(--cinza-300); }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('form[data-confirmar]').forEach((f) => {
+    f.addEventListener('submit', (e) => { if (!confirm(f.dataset.confirmar!)) e.preventDefault(); });
+  });
+</script>

@@ -1,0 +1,42 @@
+---
+/**
+ * Layout leve para páginas renderizadas sob demanda (painel de publicação e prévia).
+ * Não lê o conteúdo do CMS, porque os arquivos de conteúdo não ficam no servidor da Vercel.
+ */
+import '../styles/global.css';
+import Logo from '../components/Logo.astro';
+interface Props { titulo: string }
+const { titulo } = Astro.props;
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{titulo}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <slot name="head" />
+  </head>
+  <body>
+    <header class="barra-painel">
+      <div class="container">
+        <a href="/" class="marca" aria-label="Ir para o site"><Logo class="logo" /></a>
+        <nav>
+          <a href="/keystatic">Abrir CMS</a>
+          <a href="/publicar">Publicação</a>
+          <a href="/">Ver site</a>
+        </nav>
+      </div>
+    </header>
+    <main><slot /></main>
+  </body>
+</html>
+<style>
+  .barra-painel { border-bottom: 1px solid var(--cinza-300); background: var(--branco); }
+  .barra-painel .container { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .marca :global(.logo) { height: 26px; width: auto; }
+  nav { display: flex; gap: 24px; }
+  nav a { text-decoration: none; font-weight: 700; font-size: 15px; color: var(--cinza-700); }
+  nav a:hover { color: var(--preto); box-shadow: inset 0 -2px 0 var(--amarelo); }
+</style>

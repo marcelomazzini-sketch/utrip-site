@@ -10,6 +10,6 @@ export default defineConfig({
   // Páginas são pré-renderizadas (estáticas). Só o painel /keystatic e sua API rodam no servidor.
   output: 'static',
   adapter: vercel(),
-  integrations: [react(), keystatic(), sitemap({ filter: (page) => !page.includes('/keystatic') })],
+  integrations: [react(), keystatic(), sitemap({ filter: (page) => !/\/(keystatic|publicar|previa)/.test(page) })],
   devToolbar: { enabled: false },
 });

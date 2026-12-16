@@ -174,3 +174,19 @@ mark {
   padding-bottom: 3px; transition: background-size .2s ease;
 }
 .texto-link:hover { background-size: 100% 100%; color: var(--preto); }
+
+/* ---------- faixa de prévia (deploys de rascunho) ---------- */
+.faixa-previa {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 100;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;
+  max-width: calc(100vw - 32px); padding: 12px 12px 12px 22px; border-radius: 999px;
+  background: var(--preto); color: var(--branco); box-shadow: 0 20px 50px -20px rgb(0 0 0 / .5);
+  font-size: 14px;
+}
+.faixa-previa strong { color: var(--amarelo); margin-right: 6px; }
+.faixa-previa em { font-style: normal; font-weight: 700; }
+.faixa-acoes { display: flex; gap: 8px; }
+.faixa-acoes a { text-decoration: none; font-weight: 700; padding: 8px 16px; border-radius: 999px; border: 1px solid #ffffff33; }
+.faixa-acoes a:hover { border-color: var(--branco); }
+.faixa-acoes .faixa-publicar { background: var(--amarelo); color: var(--preto); border-color: var(--amarelo); }
+@media (max-width: 640px) { .faixa-previa { border-radius: var(--raio-m); bottom: 12px; } }
