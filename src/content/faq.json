@@ -4,36 +4,147 @@
     "descricao": "Tire suas dúvidas sobre a plataforma Utrip."
   },
   "titulo": "Perguntas frequentes",
+  "subtitulo": "Respostas rápidas sobre teste grátis, planos, pagamentos, implantação e segurança.",
   "perguntas": [
     {
-      "pergunta": "Preciso ter um site para usar a Utrip?",
-      "resposta": "Não. O motor de reservas também funciona por link, que você pode usar no Instagram, no WhatsApp ou no Google.",
-      "naHome": true
-    },
-    {
       "pergunta": "Como funciona o teste grátis?",
-      "resposta": "Resposta a definir: duração do teste, se pede cartão de crédito e o que acontece ao final do período.",
-      "naHome": true
+      "resposta": "Você cria a conta e usa a plataforma por 00 dias com o seu hotel. Detalhes a definir: se é preciso informar cartão de crédito e o que acontece ao final do período.",
+      "categoria": "contratacao",
+      "naHome": true,
+      "naPaginaPlanos": true
     },
     {
       "pergunta": "Existe fidelidade ou multa de cancelamento?",
-      "resposta": "Resposta a definir com o time comercial.",
-      "naHome": true
+      "resposta": "Não há fidelidade. Você pode cancelar quando quiser, e o acesso continua até o fim do período já pago.",
+      "categoria": "contratacao",
+      "naHome": true,
+      "naPaginaPlanos": true
+    },
+    {
+      "pergunta": "Posso trocar de plano depois?",
+      "resposta": "Sim. Você pode subir ou descer de plano a qualquer momento. A diferença de valor é ajustada na próxima cobrança (regra a confirmar).",
+      "categoria": "contratacao",
+      "naHome": false,
+      "naPaginaPlanos": true
+    },
+    {
+      "pergunta": "Quais formas de pagamento posso usar para a assinatura?",
+      "resposta": "Formas aceitas a definir, por exemplo cartão de crédito, Pix ou boleto.",
+      "categoria": "contratacao",
+      "naHome": false,
+      "naPaginaPlanos": true
+    },
+    {
+      "pergunta": "Tenho mais de uma propriedade. Qual plano é para mim?",
+      "resposta": "O plano Redes atende grupos com várias propriedades. Fale com o nosso time para montar a proposta.",
+      "categoria": "contratacao",
+      "naHome": false,
+      "naPaginaPlanos": true
+    },
+    {
+      "pergunta": "Preciso ter um site para usar a Utrip?",
+      "resposta": "Não. O motor de reservas também funciona por link, que você pode usar no Instagram, no WhatsApp e no Google.",
+      "categoria": "produto",
+      "naHome": true,
+      "naPaginaPlanos": false
+    },
+    {
+      "pergunta": "O motor de reservas funciona bem no celular?",
+      "resposta": "Sim. A experiência de reserva foi pensada primeiro para o celular, onde começa a maior parte das buscas dos hóspedes.",
+      "categoria": "produto",
+      "naHome": false,
+      "naPaginaPlanos": false
+    },
+    {
+      "pergunta": "Consigo criar promoções e cupons?",
+      "resposta": "Sim. Você cria tarifas promocionais por data, estadia mínima ou campanha, e cupons para parceiros e ações de marketing.",
+      "categoria": "produto",
+      "naHome": false,
+      "naPaginaPlanos": false
+    },
+    {
+      "pergunta": "Quantos usuários posso cadastrar?",
+      "resposta": "Cada pessoa da equipe tem o próprio acesso, com permissões por perfil. Limite por plano a definir.",
+      "categoria": "produto",
+      "naHome": false,
+      "naPaginaPlanos": false
     },
     {
       "pergunta": "Quais formas de pagamento o hóspede pode usar?",
       "resposta": "Pix, cartão de crédito e parcelamento, direto no checkout da reserva.",
-      "naHome": true
+      "categoria": "pagamentos",
+      "naHome": true,
+      "naPaginaPlanos": false
+    },
+    {
+      "pergunta": "Existem taxas sobre os pagamentos dos hóspedes?",
+      "resposta": "As taxas de processamento são cobradas à parte, conforme a tabela vigente (a definir).",
+      "categoria": "pagamentos",
+      "naHome": false,
+      "naPaginaPlanos": true
+    },
+    {
+      "pergunta": "Em quanto tempo recebo os valores?",
+      "resposta": "Os prazos de repasse dependem da forma de pagamento e do parceiro de pagamentos (a definir).",
+      "categoria": "pagamentos",
+      "naHome": false,
+      "naPaginaPlanos": false
+    },
+    {
+      "pergunta": "Posso cobrar sinal e o restante depois?",
+      "resposta": "Sim. Você define a política de pagamento, por exemplo um percentual de sinal na reserva, e cobra o saldo por link.",
+      "categoria": "pagamentos",
+      "naHome": false,
+      "naPaginaPlanos": false
     },
     {
       "pergunta": "Quanto tempo leva para começar a vender?",
-      "resposta": "Resposta a definir.",
-      "naHome": false
+      "resposta": "Prazo de implantação a definir. Em geral, basta cadastrar quartos, tarifas e políticas para publicar o motor de reservas.",
+      "categoria": "implantacao",
+      "naHome": false,
+      "naPaginaPlanos": false
     },
     {
-      "pergunta": "A Utrip integra com o meu PMS?",
-      "resposta": "Resposta a definir conforme a lista de integrações.",
-      "naHome": false
+      "pergunta": "A Utrip integra com o meu PMS ou channel manager?",
+      "resposta": "Lista de integrações a confirmar. Fale com o nosso time para checar o sistema que você usa.",
+      "categoria": "implantacao",
+      "naHome": false,
+      "naPaginaPlanos": false
+    },
+    {
+      "pergunta": "Vocês ajudam na configuração inicial?",
+      "resposta": "Formato do onboarding a definir, por exemplo uma sessão guiada com o nosso time.",
+      "categoria": "implantacao",
+      "naHome": false,
+      "naPaginaPlanos": false
+    },
+    {
+      "pergunta": "Os dados dos meus hóspedes ficam seguros?",
+      "resposta": "Sim. Usamos criptografia, controle de acesso por perfil e seguimos a LGPD. Veja os detalhes na Política de Privacidade.",
+      "categoria": "seguranca",
+      "naHome": false,
+      "naPaginaPlanos": false
+    },
+    {
+      "pergunta": "A Utrip guarda os dados de cartão dos hóspedes?",
+      "resposta": "Não. Os dados de cartão são processados diretamente pelo parceiro de pagamentos, certificado no padrão PCI-DSS.",
+      "categoria": "seguranca",
+      "naHome": false,
+      "naPaginaPlanos": false
+    },
+    {
+      "pergunta": "Como funciona o suporte?",
+      "resposta": "Canais e horários de atendimento a definir para cada plano.",
+      "categoria": "suporte",
+      "naHome": false,
+      "naPaginaPlanos": false
+    },
+    {
+      "pergunta": "Tem material de ajuda para a equipe?",
+      "resposta": "Central de ajuda e tutoriais a definir.",
+      "categoria": "suporte",
+      "naHome": false,
+      "naPaginaPlanos": false
     }
   ]
 }

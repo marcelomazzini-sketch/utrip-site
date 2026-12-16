@@ -317,13 +317,27 @@ export default config({
       schema: {
         seo,
         titulo: fields.text({ label: 'Título' }),
+        subtitulo: fields.text({ label: 'Subtítulo', multiline: true }),
         perguntas: fields.array(
           fields.object({
             pergunta: fields.text({ label: 'Pergunta' }),
             resposta: fields.text({ label: 'Resposta', multiline: true }),
+            categoria: fields.select({
+              label: 'Categoria',
+              options: [
+                { label: 'Teste grátis e contratação', value: 'contratacao' },
+                { label: 'Produto e funcionalidades', value: 'produto' },
+                { label: 'Pagamentos e financeiro', value: 'pagamentos' },
+                { label: 'Implantação e integrações', value: 'implantacao' },
+                { label: 'Segurança e dados', value: 'seguranca' },
+                { label: 'Suporte', value: 'suporte' },
+              ],
+              defaultValue: 'contratacao',
+            }),
             naHome: fields.checkbox({ label: 'Mostrar também na Home', defaultValue: false }),
+            naPaginaPlanos: fields.checkbox({ label: 'Mostrar também na página de Planos', defaultValue: false }),
           }),
-          { label: 'Perguntas', itemLabel: (p) => p.fields.pergunta.value }
+          { label: 'Perguntas', itemLabel: (p) => `${p.fields.categoria.value} · ${p.fields.pergunta.value}` }
         ),
       },
     }),
@@ -420,6 +434,13 @@ export default config({
       schema: {
         titulo: fields.slug({ name: { label: 'Título' } }),
         atualizadoEm: fields.date({ label: 'Atualizado em' }),
+        ordem: fields.integer({ label: 'Ordem no rodapé', defaultValue: 1 }),
+        emRevisao: fields.checkbox({
+          label: 'Documento em revisão jurídica',
+          description: 'Exibe um aviso no topo da página. Desmarque após a aprovação do jurídico.',
+          defaultValue: true,
+        }),
+        resumo: fields.text({ label: 'Resumo (topo da página)', multiline: true }),
         conteudo: fields.markdoc({ label: 'Conteúdo' }),
       },
     }),

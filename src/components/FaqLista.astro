@@ -1,11 +1,11 @@
 ---
-interface Props { perguntas: { pergunta: string; resposta: string }[] }
-const { perguntas } = Astro.props;
+interface Props { perguntas: { pergunta: string; resposta: string }[]; inicio?: number }
+const { perguntas, inicio = 0 } = Astro.props;
 ---
 <div class="faq">
   {perguntas.map((q, i) => (
     <details>
-      <summary><span class="idx indice">{String(i + 1).padStart(2, '0')}</span><span class="perg">{q.pergunta}</span><span class="sinal" aria-hidden="true">+</span></summary>
+      <summary><span class="idx indice">{String(inicio + i + 1).padStart(2, '0')}</span><span class="perg">{q.pergunta}</span><span class="sinal" aria-hidden="true">+</span></summary>
       <p class="muted">{q.resposta}</p>
     </details>
   ))}

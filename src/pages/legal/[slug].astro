@@ -1,21 +1,142 @@
 ---
 import Markdoc from '@markdoc/markdoc';
 import Base from '../../layouts/Base.astro';
-import TopoPagina from '../../components/TopoPagina.astro';
+import Grafismo from '../../components/Grafismo.astro';
 import { reader } from '../../lib/content';
 
 export async function getStaticPaths() {
   const slugs = await reader.collections.legal.list();
   return slugs.map((slug) => ({ params: { slug } }));
 }
+const todos = (await reader.collections.legal.all()).sort((a, b) => (a.entry.ordem ?? 9) - (b.entry.ordem ?? 9));
 const entry = await reader.collections.legal.readOrThrow(Astro.params.slug!);
 const { node } = await entry.conteudo();
-const html = Markdoc.renderers.html(Markdoc.transform(node));
-const data = entry.atualizadoEm ? new Date(entry.atualizadoEm + 'T12:00:00').toLocaleDateString('pt-BR') : null;
+
+const slugify = (t: string) =>
+  t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+const textoDe = (n: any): string => {
+  let out = '';
+  for (const c of n.walk()) if (c.type === 'text' && c.attributes?.content) out += c.attributes.content;
+  return out;
+};
+
+// sumário: títulos de nível 2
+const secoes: { id: string; texto: string; numero: string; titulo: string }[] = [];
+for (const n of node.walk()) {
+  if (n.type === 'heading' && n.attributes.level === 2) {
+    const texto = textoDe(n);
+    const m = texto.match(/^(\d+)\.\s*(.*)$/);
+    secoes.push({ id: slugify(texto), texto, numero: m ? m[1].padStart(2, '0') : '', titulo: m ? m[2] : texto });
+  }
+}
+
+const config = {
+  nodes: {
+    heading: {
+      ...Markdoc.nodes.heading,
+      transform(n: any, cfg: any) {
+        const children = n.transformChildren(cfg);
+        const id = slugify(textoDe(n));
+        return new Markdoc.Tag(`h${n.attributes.level}`, { id }, children);
+      },
+    },
+  },
+};
+const html = Markdoc.renderers.html(Markdoc.transform(node, config));
+const data = entry.atualizadoEm ? new Date(entry.atualizadoEm + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' }) : null;
+const palavras = html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+const minutos = Math.max(1, Math.round(palavras / 200));
+const outro = todos.find((t) => t.slug !== Astro.params.slug);
 ---
-<Base titulo={`${entry.titulo} — Utrip`}>
-  <TopoPagina selo="Legal" titulo={entry.titulo} subtitulo={data ? `Atualizado em ${data}` : null} />
-  <section class="secao" style="padding-top: 0">
-    <div class="container"><div class="prosa" set:html={html} /></div>
+<Base titulo={`${entry.titulo} — Utrip`} descricao={entry.resumo}>
+  <section class="topo-legal">
+    <Grafismo tipo="listras" class="tl-listras" />
+    <div class="container tl-grade">
+      <div class="tl-texto">
+        <span class="selo">Legal</span>
+        <h1 class="tl-titulo">{entry.titulo}</h1>
+        {entry.resumo && <p class="lead">{entry.resumo}</p>}
+      </div>
+      <dl class="tl-meta">
+        {data && <div><dt>Atualizado em</dt><dd>{data}</dd></div>}
+        <div><dt>Leitura</dt><dd>{minutos} min</dd></div>
+        <div><dt>Seções</dt><dd>{String(secoes.length).padStart(2, '0')}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="secao corpo-legal">
+    <div class="container cl-grade">
+      <aside class="sumario" aria-label="Sumário">
+        <p class="selo">Sumário</p>
+        <ol>
+          {secoes.map((s) => (
+            <li><a href={`#${s.id}`} data-sumario={s.id}><span class="indice">{s.numero}</span>{s.titulo}</a></li>
+          ))}
+        </ol>
+      </aside>
+      <article>
+        {entry.emRevisao && (
+          <p class="aviso"><strong>Versão preliminar.</strong> Este documento está em revisão jurídica e os campos entre colchetes ainda serão preenchidos.</p>
+        )}
+        <div class="prosa legal" set:html={html} />
+        {outro && (
+          <a class="outro" href={`/legal/${outro.slug}`}>
+            <span class="selo">Leia também</span>
+            <strong>{outro.entry.titulo}</strong>
+          </a>
+        )}
+      </article>
+    </div>
   </section>
 </Base>
+
+<style>
+  .topo-legal { position: relative; overflow: hidden; padding: clamp(56px, 8vw, 104px) 0 clamp(40px, 5vw, 64px); border-bottom: 1px solid var(--cinza-300); }
+  .topo-legal :global(.tl-listras) { right: 0; top: 0; width: min(360px, 36vw); height: 100%; color: var(--cinza-100); }
+  .tl-grade { position: relative; display: grid; gap: 40px; grid-template-columns: 1fr auto; align-items: end; }
+  .tl-texto { display: grid; gap: 20px; max-width: 760px; }
+  .tl-titulo { font-size: clamp(2.6rem, 5.6vw, 4.8rem); font-weight: 800; letter-spacing: -0.05em; line-height: .98; }
+  .tl-meta { margin: 0; display: grid; gap: 0; min-width: 220px; border-top: 2px solid var(--preto); }
+  .tl-meta div { display: flex; justify-content: space-between; gap: 24px; padding: 12px 0; border-bottom: 1px solid var(--cinza-300); }
+  .tl-meta dt { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--cinza-500); }
+  .tl-meta dd { margin: 0; font-weight: 800; }
+
+  .corpo-legal { padding-top: clamp(48px, 6vw, 80px); }
+  .cl-grade { display: grid; gap: clamp(40px, 6vw, 96px); grid-template-columns: 280px minmax(0, 1fr); align-items: start; }
+  .sumario { position: sticky; top: 100px; display: grid; gap: 16px; max-height: calc(100vh - 120px); overflow-y: auto; }
+  .sumario ol { list-style: none; margin: 0; padding: 0; display: grid; }
+  .sumario a { display: flex; gap: 12px; align-items: baseline; padding: 8px 0 8px 12px; border-left: 2px solid var(--cinza-300); text-decoration: none; font-size: 14px; font-weight: 600; color: var(--cinza-500); transition: color .15s, border-color .15s; }
+  .sumario a:hover { color: var(--preto); }
+  .sumario a.ativo { color: var(--preto); border-left-color: var(--amarelo); }
+  .sumario .indice { flex: none; width: 22px; }
+
+  .aviso { margin-bottom: 40px; padding: 18px 22px; border-radius: var(--raio-m); background: var(--amarelo); font-size: 15px; }
+  .legal { max-width: 760px; }
+  .legal :global(h2) { scroll-margin-top: 100px; padding-top: 32px; border-top: 1px solid var(--cinza-300); font-size: clamp(1.4rem, 2.2vw, 1.8rem); letter-spacing: -0.035em; }
+  .legal :global(h2:first-of-type) { margin-top: 1.6em; }
+  .legal :global(p), .legal :global(li) { color: var(--cinza-700); }
+  .legal :global(strong) { color: var(--preto); }
+  .legal :global(ul) { padding-left: 1.2em; }
+  .legal :global(li) { margin-bottom: .5em; }
+  .legal :global(li::marker) { color: var(--amarelo); }
+  .outro { display: grid; gap: 10px; margin-top: 64px; padding: 32px 0; border-top: 2px solid var(--preto); text-decoration: none; }
+  .outro strong { font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 800; letter-spacing: -0.045em; background: linear-gradient(var(--amarelo), var(--amarelo)) 0 100% / 0 6px no-repeat; transition: background-size .25s; justify-self: start; }
+  .outro:hover strong { background-size: 100% 6px; }
+
+  @media (max-width: 900px) {
+    .tl-grade, .cl-grade { grid-template-columns: 1fr; }
+    .sumario { position: static; max-height: none; padding-bottom: 24px; border-bottom: 1px solid var(--cinza-300); }
+  }
+</style>
+
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-sumario]')];
+  const alvos = links.map((l) => document.getElementById(l.dataset.sumario!)).filter(Boolean) as HTMLElement[];
+  const obs = new IntersectionObserver((entradas) => {
+    entradas.forEach((e) => {
+      if (e.isIntersecting) links.forEach((l) => l.classList.toggle('ativo', l.dataset.sumario === e.target.id));
+    });
+  }, { rootMargin: '-100px 0px -70% 0px' });
+  alvos.forEach((a) => obs.observe(a));
+</script>

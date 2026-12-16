@@ -35,7 +35,7 @@ const n2 = (i: number) => String(i + 1).padStart(2, '0');
   <section class="secao">
     <div class="container grid-2" style="align-items:start">
       <h2 class="h2">Dúvidas sobre<br />os planos</h2>
-      <FaqLista perguntas={faq.perguntas} />
+      <FaqLista perguntas={faq.perguntas.filter((q) => q.naPaginaPlanos)} />
     </div>
   </section>
 </Base>

@@ -4,7 +4,7 @@ import Grafismo from './Grafismo.astro';
 import { ctaHref, reader, type Settings } from '../lib/content';
 interface Props { settings: Settings }
 const { settings } = Astro.props;
-const legais = await reader.collections.legal.all();
+const legais = (await reader.collections.legal.all()).sort((a, b) => (a.entry.ordem ?? 9) - (b.entry.ordem ?? 9));
 const r = settings.rodape;
 const ano = new Date().getFullYear();
 ---
@@ -23,7 +23,7 @@ const ano = new Date().getFullYear();
             <li><a href="/produto#funcionalidades">Por funcionalidade</a></li>
             <li><a href="/produto#rotinas">Por rotina do hotel</a></li>
             <li><a href="/planos">Planos e preços</a></li>
-            <li><a href="/faq">Dúvidas frequentes</a></li>
+            <li><a href="/faq">FAQ</a></li>
           </ul>
         </div>
         <div>

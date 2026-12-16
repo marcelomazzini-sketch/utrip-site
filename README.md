@@ -25,7 +25,7 @@ src/content/             # conteúdo (editado pelo CMS)
   home.json · produto.json · planos.json · faq.json · contato.json
   funcionalidades/*.json # grupos de funcionalidades
   rotinas/*.json         # rotinas do hotel
-  legal/*.mdoc           # termos, privacidade, cookies
+  legal/*.mdoc           # Política de Privacidade e Termos de Uso (cookies estão na Política)
 src/pages/               # páginas: /, /produto, /funcionalidades/[slug], /rotinas/[slug], /planos, /faq, /contato, /legal/[slug]
 src/components/          # cabeçalho, rodapé, botões, molduras de mídia, planos, FAQ
 src/styles/global.css    # tokens visuais (cores, tipografia, botões)
@@ -93,6 +93,12 @@ Em produção, o CMS grava no GitHub: cada edição vira um commit numa branch `
 2. Copie essas variáveis, junto com `PUBLIC_KEYSTATIC_STORAGE=github`, para **Vercel → Settings → Environment Variables**.
 3. No GitHub App criado, adicione a callback de produção: `https://SEU-DOMINIO/api/keystatic/github/oauth/callback`.
 4. Quem for editar precisa ter acesso de escrita ao repositório.
+
+## Páginas legais e FAQ
+
+- `/legal/politica-de-privacidade` e `/legal/termos-de-uso` são linkadas **apenas no rodapé**. Cada página tem um sumário fixo, gerado a partir dos títulos `## N. Título`.
+- As duas são **minutas** e precisam de revisão jurídica. Os campos entre colchetes, como `[RAZÃO SOCIAL]`, `[CNPJ]` e `[PARCEIRO DE PAGAMENTOS]`, ainda precisam ser preenchidos. O aviso "Versão preliminar" some quando a opção *Documento em revisão jurídica* é desmarcada no CMS.
+- O FAQ (`/faq`) é organizado em 6 categorias. Cada pergunta pode aparecer também na Home ou na página de Planos, conforme as opções marcadas no CMS.
 
 ## Pendências de conteúdo
 

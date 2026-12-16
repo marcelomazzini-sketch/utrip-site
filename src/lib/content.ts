@@ -71,3 +71,13 @@ export async function getRotinasPorMomento() {
 }
 
 export const momentoDe = (valor: string) => MOMENTOS.find((m) => m.valor === valor) ?? MOMENTOS[1];
+
+/* ---------- FAQ ---------- */
+export const FAQ_CATEGORIAS = [
+  { valor: 'contratacao', rotulo: 'Teste grátis e contratação' },
+  { valor: 'produto', rotulo: 'Produto e funcionalidades' },
+  { valor: 'pagamentos', rotulo: 'Pagamentos e financeiro' },
+  { valor: 'implantacao', rotulo: 'Implantação e integrações' },
+  { valor: 'seguranca', rotulo: 'Segurança e dados' },
+  { valor: 'suporte', rotulo: 'Suporte' },
+] as const;

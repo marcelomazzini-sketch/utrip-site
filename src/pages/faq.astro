@@ -3,10 +3,14 @@ import Base from '../layouts/Base.astro';
 import FaqLista from '../components/FaqLista.astro';
 import CtaBotao from '../components/CtaBotao.astro';
 import Grafismo from '../components/Grafismo.astro';
-import { reader, getSettings } from '../lib/content';
+import { reader, getSettings, FAQ_CATEGORIAS } from '../lib/content';
 const settings = await getSettings();
 const f = await reader.singletons.faq.readOrThrow();
 const total = String(f.perguntas.length).padStart(2, '0');
+let acumulado = 0;
+const grupos = FAQ_CATEGORIAS.map((c) => ({ ...c, perguntas: f.perguntas.filter((q) => q.categoria === c.valor) }))
+  .filter((g) => g.perguntas.length > 0)
+  .map((g, i) => { const inicio = acumulado; acumulado += g.perguntas.length; return { ...g, numero: String(i + 1).padStart(2, '0'), inicio }; });
 ---
 <Base titulo={f.seo.titulo} descricao={f.seo.descricao}>
   <!-- HERO: interrogação tipográfica -->
@@ -16,7 +20,7 @@ const total = String(f.perguntas.length).padStart(2, '0');
       <div class="hf-texto">
         <span class="selo">Ajuda</span>
         <h1 class="hf-titulo">{f.titulo}</h1>
-        <p class="lead">Respostas rápidas sobre contratação, pagamentos e uso da plataforma.</p>
+        <p class="lead">{f.subtitulo}</p>
         <div class="botoes">
           <a href="#perguntas" class="btn btn-escuro">Ver as perguntas</a>
           <CtaBotao cta={{ texto: 'Falar com vendas', acao: 'vendas' }} settings={settings} variante="secundario" />
@@ -31,7 +35,27 @@ const total = String(f.perguntas.length).padStart(2, '0');
   </section>
 
   <section class="secao" id="perguntas" style="scroll-margin-top: 76px">
-    <div class="container" style="max-width: 920px"><FaqLista perguntas={f.perguntas} /></div>
+    <div class="container faq-grade">
+      <nav class="categorias" aria-label="Categorias">
+        <p class="selo">Categorias</p>
+        <ol>
+          {grupos.map((g) => (
+            <li><a href={`#${g.valor}`} data-cat={g.valor}><span class="indice">{g.numero}</span><span class="cat-nome">{g.rotulo}</span><span class="cat-qtd">{g.perguntas.length}</span></a></li>
+          ))}
+        </ol>
+      </nav>
+      <div class="grupos">
+        {grupos.map((g) => (
+          <section id={g.valor} class="grupo" aria-labelledby={`t-${g.valor}`}>
+            <header class="grupo-topo">
+              <span class="numeral-m vazado">{g.numero}</span>
+              <h2 id={`t-${g.valor}`} class="h3">{g.rotulo}</h2>
+            </header>
+            <FaqLista perguntas={g.perguntas} inicio={g.inicio} />
+          </section>
+        ))}
+      </div>
+    </div>
   </section>
   <section class="secao cinza">
     <div class="container" style="display:grid;gap:24px;justify-items:center;text-align:center">
@@ -51,9 +75,33 @@ const total = String(f.perguntas.length).padStart(2, '0');
   .hf-interrogacao { position: relative; font-size: clamp(14rem, 30vw, 26rem); font-weight: 800; line-height: .8; letter-spacing: -0.06em; color: var(--preto); transform: translateY(4%); }
   .hf-total { position: absolute; left: -8%; bottom: 6%; display: grid; gap: 2px; padding: 18px 22px; border-radius: var(--raio-m); background: var(--preto); color: var(--branco); font-size: 13px; font-weight: 700; letter-spacing: .04em; }
   .hf-total strong { font-size: 32px; letter-spacing: -0.04em; line-height: 1; color: var(--amarelo); }
+  .faq-grade { display: grid; gap: clamp(40px, 6vw, 96px); grid-template-columns: 300px minmax(0, 1fr); align-items: start; }
+  .categorias { position: sticky; top: 100px; display: grid; gap: 16px; }
+  .categorias ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .categorias a { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: baseline; padding: 12px 14px; border-radius: var(--raio-s); text-decoration: none; font-weight: 700; font-size: 15px; transition: background .15s; }
+  .categorias a:hover, .categorias a.ativo { background: var(--cinza-100); }
+  .categorias a.ativo .indice { color: var(--preto); box-shadow: inset 0 -2px 0 var(--amarelo); }
+  .categorias .indice { color: var(--cinza-500); }
+  .cat-qtd { font-size: 12px; font-weight: 700; color: var(--cinza-500); }
+  .grupos { display: grid; gap: clamp(56px, 7vw, 96px); }
+  .grupo { scroll-margin-top: 100px; }
+  .grupo-topo { display: flex; gap: 20px; align-items: flex-end; margin-bottom: 24px; }
+  .grupo-topo .numeral-m { font-size: clamp(2.6rem, 4.6vw, 4rem); }
+  @media (max-width: 900px) {
+    .faq-grade { grid-template-columns: 1fr; }
+    .categorias { position: static; }
+  }
   @media (max-width: 860px) {
     .hf-grade { grid-template-columns: 1fr; }
     .hf-sinal { justify-self: center; max-width: 300px; }
     .hf-total { left: -4%; }
   }
 </style>
+
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-cat]')];
+  const obs = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) links.forEach((l) => l.classList.toggle('ativo', l.dataset.cat === e.target.id));
+  }), { rootMargin: '-120px 0px -60% 0px' });
+  document.querySelectorAll('.grupo').forEach((g) => obs.observe(g));
+</script>
