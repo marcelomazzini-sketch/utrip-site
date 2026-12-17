@@ -5,6 +5,7 @@ import Midia from '../components/Midia.astro';
 import Grafismo from '../components/Grafismo.astro';
 import PlanosGrid from '../components/PlanosGrid.astro';
 import FaqLista from '../components/FaqLista.astro';
+import TrilhaPassos from '../components/TrilhaPassos.astro';
 import { reader, getSettings, tituloHtml, getRotinasPorMomento } from '../lib/content';
 
 const settings = await getSettings();
@@ -23,6 +24,7 @@ const layoutPassos = ['s-7', 's-7', 's-12 passo-largo'];
 const pick = (arr: string[], i: number) => arr[i % arr.length];
 const destaqueNumero = h.numeros[0];
 const momentos = await getRotinasPorMomento();
+const comoComecar = await reader.singletons.comoComecar.read();
 ---
 <Base titulo={h.seo.titulo} descricao={h.seo.descricao}>
   <!-- HERO -->
@@ -159,6 +161,26 @@ const momentos = await getRotinasPorMomento();
           ))}
         </ol>
         <a href="/produto#rotinas" class="texto-link ld-link">Ver o dia completo</a>
+      </div>
+    </section>
+  )}
+
+  <!-- COMO COMEÇAR (chamada) -->
+  {comoComecar?.home.mostrar && comoComecar.passos.length > 0 && (
+    <section class="secao escuro cc-home">
+      <Grafismo tipo="quarto" class="cch-quarto" />
+      <div class="container">
+        <div class="cch-topo">
+          <div class="cch-texto">
+            <span class="selo">{comoComecar.selo}</span>
+            <h2 class="h2" set:html={br(comoComecar.home.titulo.replaceAll('{n}', String(comoComecar.passos.length)))} />
+          </div>
+          <div class="cch-acoes">
+            <CtaBotao cta={comoComecar.chamadaFinal.cta} settings={settings} />
+            <a href="/como-comecar" class="texto-link cch-link">{comoComecar.home.linkTexto}</a>
+          </div>
+        </div>
+        <TrilhaPassos passos={comoComecar.passos} linkar escuro />
       </div>
     </section>
   )}
@@ -335,6 +357,14 @@ const momentos = await getRotinasPorMomento();
   .ld-link { margin-top: 32px; }
   @media (max-width: 1000px) { .linha-dia { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 640px) { .linha-dia { grid-template-columns: 1fr; } .linha-dia > li { min-height: 0; } }
+
+  /* como começar na home */
+  .cc-home { overflow: hidden; }
+  .cc-home :global(.cch-quarto) { width: 140px; height: 140px; right: 0; top: 0; color: var(--amarelo); transform: scaleX(-1); }
+  .cch-topo { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 32px; margin-bottom: clamp(48px, 6vw, 72px); }
+  .cch-texto { display: grid; gap: 20px; }
+  .cch-acoes { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
+  .cch-link:hover { color: var(--preto); }
 
   /* passos */
   .passos :global(.passos-meio) { position: relative; width: 70%; height: auto; color: var(--cinza-300); margin-top: auto; }

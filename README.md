@@ -94,6 +94,12 @@ Em produção, o CMS grava no GitHub: cada edição vira um commit numa branch `
 3. No GitHub App criado, adicione a callback de produção: `https://SEU-DOMINIO/api/keystatic/github/oauth/callback`.
 4. Quem for editar precisa ter acesso de escrita ao repositório.
 
+## Como começar (passo a passo)
+
+A página `/como-comecar` mostra o caminho do teste grátis até a publicação. Ela aparece no menu, no rodapé e num bloco da Home.
+
+No CMS, em **Páginas → Como começar**, dá para adicionar, remover e arrastar passos. A numeração é automática, e `{n}` nos títulos vira o número de passos. Cada passo pode ser marcado como **marco** (início do teste, site no ar ou contratação), o que o destaca na trilha, e pode ter um print opcional.
+
 ## Rascunho, prévia e publicação
 
 | Etapa | Onde | O que acontece |

@@ -100,7 +100,7 @@ export default config({
     },
     navigation: {
       Geral: ['configuracoes'],
-      Páginas: ['home', 'produto', 'planos', 'faq', 'contato'],
+      Páginas: ['home', 'produto', 'comoComecar', 'planos', 'faq', 'contato'],
       Produto: ['funcionalidades', 'rotinas'],
       Legal: ['legal'],
     },
@@ -272,6 +272,64 @@ export default config({
         rotuloFuncionalidades: fields.text({ label: 'Aba 1 (rótulo)', defaultValue: 'Por funcionalidade' }),
         rotuloRotinas: fields.text({ label: 'Aba 2 (rótulo)', defaultValue: 'Por rotina do hotel' }),
         introRotinas: fields.text({ label: 'Texto de introdução das rotinas', multiline: true }),
+        seo,
+      },
+    }),
+
+    comoComecar: singleton({
+      label: 'Como começar (passo a passo)',
+      path: 'src/content/como-comecar',
+      format: { data: 'json' },
+      previewUrl: previa('/como-comecar'),
+      schema: {
+        selo: fields.text({ label: 'Selo do topo', defaultValue: 'Como começar' }),
+        titulo: fields.text({ label: 'Título', multiline: true }),
+        destaque: fields.text({ label: 'Trecho em destaque amarelo', description: 'Precisa aparecer igual dentro do título.' }),
+        subtitulo: fields.text({ label: 'Subtítulo (uma frase)', multiline: true, description: 'Use {n} para o número de passos, que se atualiza sozinho.' }),
+        tempoTotal: fields.text({ label: 'Tempo total estimado (ex.: 30 min)', description: 'Deixe em branco para esconder.' }),
+        passos: fields.array(
+          fields.object(
+            {
+              titulo: fields.text({ label: 'Passo', description: 'Até 4 palavras. Ex.: Cadastre os quartos' }),
+              texto: fields.text({ label: 'Explicação', multiline: true, description: 'Uma frase curta.' }),
+              tempo: fields.text({ label: 'Tempo (opcional)', description: 'Ex.: 5 min' }),
+              marco: fields.select({
+                label: 'Marco',
+                description: 'Marcos aparecem em destaque na trilha.',
+                options: [
+                  { label: 'Passo comum', value: 'nenhum' },
+                  { label: 'Início do teste grátis', value: 'inicio' },
+                  { label: 'Site no ar / publicação', value: 'publicacao' },
+                  { label: 'Contratação do plano', value: 'contratacao' },
+                ],
+                defaultValue: 'nenhum',
+              }),
+              midia: midia('Print do passo (opcional)', 'como-comecar'),
+            },
+            { layout: [8, 4, 6, 6, 12] }
+          ),
+          {
+            label: 'Passos',
+            description: 'Arraste para mudar a ordem. A numeração é automática.',
+            itemLabel: (p) => `${p.fields.titulo.value || 'Novo passo'}${p.fields.tempo.value ? ` · ${p.fields.tempo.value}` : ''}`,
+          }
+        ),
+        chamadaFinal: fields.object(
+          {
+            titulo: fields.text({ label: 'Título', multiline: true }),
+            texto: fields.text({ label: 'Texto' }),
+            cta: cta('Botão', 'trial'),
+          },
+          { label: 'Chamada final' }
+        ),
+        home: fields.object(
+          {
+            mostrar: fields.checkbox({ label: 'Mostrar bloco na Home', defaultValue: true }),
+            titulo: fields.text({ label: 'Título do bloco', multiline: true, description: 'Use {n} para o número de passos.' }),
+            linkTexto: fields.text({ label: 'Texto do link para a página', defaultValue: 'Ver o passo a passo' }),
+          },
+          { label: 'Bloco na Home', description: 'Faixa com a trilha resumida, logo após "Um dia no hotel".' }
+        ),
         seo,
       },
     }),

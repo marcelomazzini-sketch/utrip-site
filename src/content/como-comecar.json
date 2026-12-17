@@ -1,0 +1,110 @@
+{
+  "selo": "Como começar",
+  "titulo": "Do teste grátis\nao primeiro hóspede.",
+  "destaque": "primeiro hóspede.",
+  "subtitulo": "{n} passos para colocar as vendas diretas do seu hotel no ar.",
+  "tempoTotal": "00 min",
+  "passos": [
+    {
+      "titulo": "Crie sua conta",
+      "texto": "Comece o teste grátis com o e-mail do hotel.",
+      "tempo": "2 min",
+      "marco": "inicio",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    },
+    {
+      "titulo": "Cadastre o hotel",
+      "texto": "Nome, endereço, fotos e políticas.",
+      "tempo": "10 min",
+      "marco": "nenhum",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    },
+    {
+      "titulo": "Monte quartos e tarifas",
+      "texto": "Tipos de quarto, preços e disponibilidade.",
+      "tempo": "15 min",
+      "marco": "nenhum",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    },
+    {
+      "titulo": "Ative os pagamentos",
+      "texto": "Pix, cartão e parcelamento no checkout.",
+      "tempo": "5 min",
+      "marco": "nenhum",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    },
+    {
+      "titulo": "Ajuste o visual",
+      "texto": "Cores e logo do seu hotel no motor de reservas.",
+      "tempo": "5 min",
+      "marco": "nenhum",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    },
+    {
+      "titulo": "Publique o link",
+      "texto": "No site, no Instagram, no WhatsApp e no Google.",
+      "tempo": "3 min",
+      "marco": "publicacao",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    },
+    {
+      "titulo": "Escolha o plano",
+      "texto": "Contrate quando quiser, sem perder nada do teste.",
+      "tempo": "2 min",
+      "marco": "contratacao",
+      "midia": {
+        "tipo": "nenhuma",
+        "imagem": null,
+        "videoUrl": null,
+        "legenda": ""
+      }
+    }
+  ],
+  "chamadaFinal": {
+    "titulo": "Seu primeiro passo\nleva 2 minutos.",
+    "texto": "Teste grátis, sem compromisso.",
+    "cta": {
+      "texto": "Começar teste grátis",
+      "acao": "trial"
+    }
+  },
+  "home": {
+    "mostrar": true,
+    "titulo": "Do teste grátis\nao ar, em {n} passos.",
+    "linkTexto": "Ver o passo a passo"
+  },
+  "seo": {
+    "titulo": "Como começar — Utrip",
+    "descricao": "Do teste grátis à primeira reserva direta: o passo a passo para colocar o seu hotel no ar com a Utrip."
+  }
+}

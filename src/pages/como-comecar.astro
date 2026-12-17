@@ -1,0 +1,141 @@
+---
+import Base from '../layouts/Base.astro';
+import Grafismo from '../components/Grafismo.astro';
+import Midia from '../components/Midia.astro';
+import CtaBotao from '../components/CtaBotao.astro';
+import TrilhaPassos from '../components/TrilhaPassos.astro';
+import { reader, getSettings, tituloHtml, MARCOS } from '../lib/content';
+const settings = await getSettings();
+const c = await reader.singletons.comoComecar.readOrThrow();
+const n2 = (i: number) => String(i + 1).padStart(2, '0');
+const temMidia = (m: any) => m && m.tipo !== 'nenhuma';
+const total = String(c.passos.length).padStart(2, '0');
+const comN = (t: string) => t.replaceAll('{n}', String(c.passos.length));
+---
+<Base titulo={c.seo.titulo} descricao={c.seo.descricao}>
+  <!-- HERO: contador de passos -->
+  <section class="hero-cc">
+    <Grafismo tipo="meio-circulo" class="hcc-meio" />
+    <div class="container hcc-grade">
+      <div class="hcc-texto">
+        <span class="selo">{c.selo}</span>
+        <h1 class="hcc-titulo" set:html={tituloHtml(c.titulo, c.destaque)} />
+        <p class="lead">{comN(c.subtitulo)}</p>
+        <div class="botoes">
+          <CtaBotao cta={c.chamadaFinal.cta} settings={settings} />
+          <a href="#passos" class="btn btn-secundario">Ver os passos</a>
+        </div>
+      </div>
+      <div class="hcc-contador" aria-label={`${c.passos.length} passos`}>
+        <span class="hcc-num">{total}</span>
+        <span class="hcc-rotulo">passos</span>
+        {c.tempoTotal && <span class="hcc-tempo"><strong>{c.tempoTotal}</strong> no total</span>}
+      </div>
+    </div>
+    <div class="container hcc-trilha">
+      <TrilhaPassos passos={c.passos} linkar />
+    </div>
+  </section>
+
+  <!-- PASSOS -->
+  <section id="passos" class="secao passos-cc">
+    <div class="container">
+      <ol class="lista-passos">
+        {c.passos.map((p, i) => {
+          const marco = p.marco !== 'nenhum' ? MARCOS[p.marco] : null;
+          return (
+            <li id={`passo-${i + 1}`} class:list={['passo', marco && 'eh-marco', marco && `marco-${p.marco}`]}>
+              <span class="p-num" aria-hidden="true">{n2(i)}</span>
+              <div class:list={['p-corpo', temMidia(p.midia) && 'com-midia']}>
+                <div class="p-texto">
+                  <div class="p-meta">
+                    <span class="indice">Passo {n2(i)} de {total}</span>
+                    {p.tempo && <span class="p-tempo">{p.tempo}</span>}
+                  </div>
+                  {marco && <span class="p-marco">{marco}</span>}
+                  <h2 class="p-titulo">{p.titulo}</h2>
+                  {p.texto && <p class="p-desc">{p.texto}</p>}
+                </div>
+                {temMidia(p.midia) && <div class="p-midia"><Midia midia={p.midia} /></div>}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  </section>
+
+  <!-- CHAMADA FINAL -->
+  <section class="cta-cc escuro">
+    <Grafismo tipo="aneis" class="ccc-aneis" />
+    <Grafismo tipo="circulo" class="ccc-ponto" />
+    <div class="container">
+      <span class="numeral vazado ccc-num">01</span>
+      <h2 class="display" set:html={tituloHtml(c.chamadaFinal.titulo)} />
+      <p class="lead">{c.chamadaFinal.texto}</p>
+      <div class="botoes">
+        <CtaBotao cta={c.chamadaFinal.cta} settings={settings} />
+        <CtaBotao cta={{ texto: 'Falar com vendas', acao: 'vendas' }} settings={settings} variante="secundario" />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* hero */
+  .hero-cc { position: relative; overflow: hidden; padding: clamp(64px, 9vw, 120px) 0 clamp(40px, 5vw, 64px); }
+  .hero-cc :global(.hcc-meio) { width: min(520px, 46vw); height: auto; right: -60px; top: -1px; transform: rotate(180deg); color: var(--cinza-100); }
+  .hcc-grade { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 48px; align-items: end; }
+  .hcc-texto { display: grid; gap: 24px; max-width: 760px; }
+  .hcc-titulo { font-size: clamp(2.6rem, 6vw, 5.2rem); font-weight: 800; letter-spacing: -0.05em; line-height: .98; }
+  .hcc-contador { display: grid; justify-items: start; gap: 6px; padding: 32px 36px; border-radius: var(--raio-l); background: var(--preto); color: var(--branco); min-width: 260px; }
+  .hcc-num { font-size: clamp(6rem, 12vw, 10rem); font-weight: 800; letter-spacing: -0.07em; line-height: .8; color: var(--amarelo); }
+  .hcc-rotulo { font-size: 14px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  .hcc-tempo { margin-top: 14px; padding-top: 14px; border-top: 1px solid #ffffff2e; width: 100%; color: #a3a3a3; font-size: 15px; }
+  .hcc-tempo strong { color: var(--branco); font-size: 22px; letter-spacing: -0.03em; margin-right: 4px; }
+  .hcc-trilha { position: relative; margin-top: clamp(56px, 7vw, 88px); }
+
+  /* passos */
+  .passos-cc { background: var(--cinza-100); }
+  .lista-passos { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .passo { position: relative; display: grid; grid-template-columns: clamp(120px, 16vw, 220px) 1fr; gap: clamp(20px, 4vw, 56px); padding-bottom: 16px; scroll-margin-top: 96px; }
+  .passo::before { content: ''; position: absolute; left: calc(clamp(120px, 16vw, 220px) + clamp(20px, 4vw, 56px) / 2); top: 0; bottom: 0; width: 2px; background: var(--cinza-300); }
+  .passo:first-child::before { top: 36px; }
+  .passo:last-child::before { bottom: auto; height: 36px; }
+  .passo::after { content: ''; position: absolute; left: calc(clamp(120px, 16vw, 220px) + clamp(20px, 4vw, 56px) / 2 - 7px); top: 30px; width: 16px; height: 16px; border-radius: 50%; background: var(--cinza-100); border: 2px solid var(--preto); }
+  .passo.eh-marco::after { width: 22px; height: 22px; left: calc(clamp(120px, 16vw, 220px) + clamp(20px, 4vw, 56px) / 2 - 10px); top: 27px; background: var(--amarelo); border-color: var(--amarelo); }
+  .p-num { justify-self: end; font-size: clamp(4rem, 9vw, 8rem); font-weight: 800; letter-spacing: -0.07em; line-height: .8; color: transparent; -webkit-text-stroke: 1.5px var(--cinza-300); padding-top: 12px; }
+  .eh-marco .p-num { color: var(--preto); -webkit-text-stroke: 0; }
+  .p-corpo { display: grid; gap: 28px; padding: clamp(24px, 3vw, 36px); margin-left: clamp(12px, 2vw, 28px); border-radius: var(--raio-l); background: var(--branco); border: 1px solid var(--cinza-300); }
+  .eh-marco .p-corpo { background: var(--preto); color: var(--branco); border-color: var(--preto); }
+  .p-corpo.com-midia { grid-template-columns: 1fr 1.2fr; align-items: center; }
+  .p-texto { display: grid; gap: 12px; align-content: start; }
+  .p-meta { display: flex; gap: 12px; align-items: center; color: var(--cinza-500); }
+  .eh-marco .p-meta { color: #a3a3a3; }
+  .p-tempo { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid currentColor; }
+  .p-marco { justify-self: start; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 5px 10px; border-radius: 6px; background: var(--amarelo); color: var(--preto); }
+  .p-titulo { font-size: clamp(1.6rem, 3vw, 2.6rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1.02; }
+  .p-desc { font-size: clamp(1.05rem, 1.4vw, 1.2rem); color: var(--cinza-500); max-width: 34em; }
+  .eh-marco .p-desc { color: #c4c4c4; }
+
+  /* chamada final */
+  .cta-cc { position: relative; overflow: hidden; padding: clamp(96px, 13vw, 168px) 0; }
+  .cta-cc .container { position: relative; display: grid; gap: 24px; justify-items: start; }
+  .cta-cc :global(.ccc-aneis) { width: min(640px, 60vw); height: min(640px, 60vw); right: -120px; top: 50%; transform: translateY(-50%); color: #ffffff14; }
+  .cta-cc :global(.ccc-ponto) { width: 40px; height: 40px; right: 18%; top: 22%; color: var(--amarelo); }
+  .ccc-num { --traco: var(--amarelo); }
+
+  @media (max-width: 900px) {
+    .hcc-grade { grid-template-columns: 1fr; }
+    .hcc-contador { grid-template-columns: auto 1fr; align-items: end; column-gap: 16px; min-width: 0; padding: 24px; }
+    .hcc-num { font-size: 5rem; grid-row: span 2; }
+    .hcc-tempo { grid-column: 1 / -1; }
+    .passo { grid-template-columns: 1fr; gap: 0; padding-left: 28px; padding-bottom: 20px; }
+    .passo::before { left: 7px; }
+    .passo::after, .passo.eh-marco::after { left: 0; top: 22px; }
+    .passo.eh-marco::after { left: -3px; }
+    .p-num { justify-self: start; font-size: 3.2rem; padding: 0 0 10px; }
+    .p-corpo { margin-left: 0; }
+    .p-corpo.com-midia { grid-template-columns: 1fr; }
+  }
+</style>

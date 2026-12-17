@@ -10,6 +10,7 @@ const funcionalidades = await getFuncionalidades();
 const momentos = await getRotinasPorMomento();
 const produto = await reader.singletons.produto.readOrThrow();
 const nav = [
+  { href: '/como-comecar', rotulo: 'Como começar' },
   { href: '/planos', rotulo: 'Planos' },
   { href: '/faq', rotulo: 'FAQ' },
   { href: '/contato', rotulo: 'Contato' },

@@ -76,6 +76,7 @@ export function nomeAmigavel(arquivo: string) {
     'src/content/planos.json': 'Planos e preços',
     'src/content/faq.json': 'FAQ',
     'src/content/contato.json': 'Contato',
+    'src/content/como-comecar.json': 'Como começar',
     'src/content/configuracoes.json': 'Configurações e links',
   };
   if (fixos[arquivo]) return { nome: fixos[arquivo], pagina: paginaDoArquivo(arquivo) };
@@ -96,6 +97,7 @@ function paginaDoArquivo(arquivo: string) {
     'src/content/planos.json': '/planos',
     'src/content/faq.json': '/faq',
     'src/content/contato.json': '/contato',
+    'src/content/como-comecar.json': '/como-comecar',
     'src/content/configuracoes.json': '/',
   };
   return mapa[arquivo] ?? null;

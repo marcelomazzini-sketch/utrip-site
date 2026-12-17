@@ -81,3 +81,10 @@ export const FAQ_CATEGORIAS = [
   { valor: 'seguranca', rotulo: 'Segurança e dados' },
   { valor: 'suporte', rotulo: 'Suporte' },
 ] as const;
+
+/* ---------- Como começar ---------- */
+export const MARCOS: Record<string, string> = {
+  inicio: 'Teste grátis começa',
+  publicacao: 'Seu hotel no ar',
+  contratacao: 'Plano contratado',
+};
