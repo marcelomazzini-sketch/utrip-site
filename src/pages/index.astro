@@ -318,6 +318,8 @@ const comoComecar = await reader.singletons.comoComecar.read();
     .hero-rodape > .lead { order: 4; margin-bottom: 24px; }
     .hero-rodape > .stack { order: 5; }
     .hero :global(.hero-ponto) { display: none; }
+    /* texto acima dos grafismos (o display: contents tira o empilhamento do bloco de texto) */
+    .hero-texto > .selo, .hero-texto > h1, .hero-rodape > .lead, .hero-rodape > .stack { position: relative; z-index: 1; }
   }
 
   /* números */
