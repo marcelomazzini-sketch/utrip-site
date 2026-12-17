@@ -303,6 +303,23 @@ const comoComecar = await reader.singletons.comoComecar.read();
   .hero-midia :global(.hero-quarto) { width: 160px; height: 160px; left: -48px; top: -48px; color: var(--amarelo); z-index: -1; }
   .hero-midia :global(.hero-pontos) { width: 220px; height: 160px; right: -40px; bottom: 30%; color: #ffffff40; z-index: -1; }
 
+  /* celular: título, print e depois subtítulo e botões */
+  @media (max-width: 760px) {
+    .hero { padding-top: 28px; padding-bottom: 48px; }
+    .hero > .container { display: flex; flex-direction: column; }
+    .hero-texto, .hero-rodape { display: contents; }
+    .hero-texto > .selo { order: 1; margin-bottom: 16px; }
+    .hero-texto > h1 { order: 2; margin-bottom: 28px; }
+    .hero-midia { order: 3; margin: 0 0 28px; padding-bottom: 0; }
+    .hero-midia::before { display: none; }
+    .hero-midia :global(.moldura-browser .vazio) { aspect-ratio: 16 / 9; }
+    .hero-midia :global(.hero-quarto) { width: 90px; height: 90px; left: -30px; top: -20px; }
+    .hero-midia :global(.hero-pontos) { display: none; }
+    .hero-rodape > .lead { order: 4; margin-bottom: 24px; }
+    .hero-rodape > .stack { order: 5; }
+    .hero :global(.hero-ponto) { display: none; }
+  }
+
   /* números */
   .numeros { padding: 0 0 clamp(64px, 8vw, 112px); }
   .numeros .cel { min-height: 170px; }
