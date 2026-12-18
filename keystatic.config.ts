@@ -119,7 +119,7 @@ export default config({
             trial: fields.url({ label: 'Testar grátis (cadastro/trial)' }),
             contratar: fields.url({
               label: 'Contratar (checkout)',
-              description: 'O site acrescenta ?plan=<slug>&billing=<mensal|anual> + UTMs automaticamente.',
+              description: 'O site acrescenta ?plan=<slug>&billing=anual + UTMs automaticamente.',
             }),
             vendas: fields.url({ label: 'Falar com vendas (WhatsApp, agenda ou formulário)' }),
           },
@@ -362,16 +362,19 @@ export default config({
           { label: 'Teste grátis (Free Trial)' }
         ),
         textoTrialNosPlanos: fields.text({ label: 'Link abaixo do botão de cada plano', defaultValue: 'ou comece pelo teste grátis' }),
-        mostrarAnual: fields.checkbox({ label: 'Mostrar opção mensal/anual', defaultValue: true }),
-        rotuloDescontoAnual: fields.text({ label: 'Selo do anual (ex.: 2 meses grátis)' }),
+        condicoes: fields.text({
+          label: 'Condição de pagamento (acima dos planos)',
+          description: 'Todos os planos são anuais, pagos à vista ou parcelados.',
+          defaultValue: 'Plano anual · à vista ou em 12x',
+        }),
+        parcelas: fields.integer({ label: 'Número de parcelas', defaultValue: 12 }),
         planos: fields.array(
           fields.object({
             nome: fields.text({ label: 'Nome' }),
             slug: fields.text({ label: 'Identificador enviado ao checkout (plan=)' }),
             descricao: fields.text({ label: 'Para quem é', multiline: true }),
-            precoMensal: fields.text({ label: 'Preço mensal (ex.: 299 ou "Sob consulta")' }),
-            precoAnual: fields.text({ label: 'Preço mensal no plano anual' }),
-            sufixo: fields.text({ label: 'Sufixo do preço', defaultValue: '/mês' }),
+            valorParcela: fields.text({ label: 'Valor de cada parcela (ex.: 299 ou "Sob consulta")' }),
+            valorAVista: fields.text({ label: 'Valor à vista, total do ano (ex.: 2.990)', description: 'Deixe em branco para não mostrar.' }),
             destaque: fields.checkbox({ label: 'Plano em destaque' }),
             seloDestaque: fields.text({ label: 'Selo do destaque', defaultValue: 'Mais escolhido' }),
             recursos: fields.array(fields.text({ label: 'Recurso' }), {
@@ -379,7 +382,7 @@ export default config({
               itemLabel: (p) => p.value,
             }),
             cta: cta('Botão', 'contratar'),
-          }, { layout: [6, 6, 12, 4, 4, 4, 6, 6, 12, 12] }),
+          }, { layout: [6, 6, 12, 6, 6, 6, 6, 12, 12] }),
           { label: 'Planos', itemLabel: (p) => p.fields.nome.value }
         ),
         nota: fields.text({ label: 'Nota abaixo dos planos', multiline: true }),

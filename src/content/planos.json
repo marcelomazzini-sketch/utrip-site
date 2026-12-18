@@ -20,16 +20,15 @@
     }
   },
   "textoTrialNosPlanos": "ou comece pelo teste grátis",
-  "mostrarAnual": true,
-  "rotuloDescontoAnual": "2 meses grátis",
+  "condicoes": "Plano anual · à vista ou em 12x",
+  "parcelas": 12,
   "planos": [
     {
       "nome": "Essencial",
       "slug": "essencial",
       "descricao": "Para pousadas e hotéis pequenos começarem a vender direto.",
-      "precoMensal": "000",
-      "precoAnual": "000",
-      "sufixo": "/mês",
+      "valorParcela": "000",
+      "valorAVista": "0.000",
       "destaque": false,
       "seloDestaque": "",
       "recursos": [
@@ -47,9 +46,8 @@
       "nome": "Profissional",
       "slug": "profissional",
       "descricao": "Para hotéis que querem crescer as vendas diretas.",
-      "precoMensal": "000",
-      "precoAnual": "000",
-      "sufixo": "/mês",
+      "valorParcela": "000",
+      "valorAVista": "0.000",
       "destaque": true,
       "seloDestaque": "Mais escolhido",
       "recursos": [
@@ -67,9 +65,8 @@
       "nome": "Redes",
       "slug": "redes",
       "descricao": "Para grupos e redes com várias propriedades.",
-      "precoMensal": "Sob consulta",
-      "precoAnual": "Sob consulta",
-      "sufixo": "",
+      "valorParcela": "Sob consulta",
+      "valorAVista": "",
       "destaque": false,
       "seloDestaque": "",
       "recursos": [

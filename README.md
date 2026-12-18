@@ -56,7 +56,7 @@ Os CTAs usam as URLs definidas em **CMS → Configurações e links**:
 |---|---|
 | `login` | Link direto |
 | `trial` | Link direto |
-| `contratar` | Recebe `?plan=<slug>&billing=<mensal\|anual>` (o slug é definido em cada plano) |
+| `contratar` | Recebe `?plan=<slug>&billing=anual` (o slug é definido em cada plano). Os planos são anuais, pagos à vista ou em 12x |
 | `vendas` | Link direto (WhatsApp, agenda, formulário) |
 
 Se a opção **Repassar UTMs** estiver ligada, as UTMs da visita (`utm_*`, `gclid`, `fbclid`) ficam guardadas na sessão e são anexadas a todos os links externos.

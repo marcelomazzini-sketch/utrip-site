@@ -19,23 +19,22 @@ const trialHref = ctaHref(settings, 'trial').href;
       </div>
     </div>
   )}
-  {p.mostrarAnual && (
-    <div class="ciclo" role="group" aria-label="Ciclo de cobrança">
-      <button type="button" data-ciclo="mensal" aria-pressed="true">Mensal</button>
-      <button type="button" data-ciclo="anual" aria-pressed="false">Anual {p.rotuloDescontoAnual && <em>{p.rotuloDescontoAnual}</em>}</button>
-    </div>
-  )}
+  {p.condicoes && <p class="ciclo">{p.condicoes}</p>}
   <div class="grade">
     {p.planos.map((plano) => (
       <article class:list={['plano', plano.destaque && 'destaque escuro']}>
         {plano.destaque && plano.seloDestaque && <span class="selo-destaque">{plano.seloDestaque}</span>}
         <h3 class="h3">{plano.nome}</h3>
         <p class="muted descricao">{plano.descricao}</p>
-        <div class="preco" data-mensal={plano.precoMensal} data-anual={plano.precoAnual || plano.precoMensal}>
-          {numerico(plano.precoMensal) ? (
-            <><small>R$</small><strong data-valor>{plano.precoMensal}</strong><small>{plano.sufixo}</small></>
+        <div class="preco">
+          {numerico(plano.valorParcela) ? (
+            <>
+              <span class="parcelas">{p.parcelas ?? 12}x de</span>
+              <span class="valor"><small>R$</small><strong>{plano.valorParcela}</strong></span>
+              {plano.valorAVista && <span class="avista">ou R$ {plano.valorAVista} à vista</span>}
+            </>
           ) : (
-            <strong class="texto" data-valor>{plano.precoMensal}</strong>
+            <strong class="texto">{plano.valorParcela}</strong>
           )}
         </div>
         <div class="ctas-plano">
@@ -56,15 +55,17 @@ const trialHref = ctaHref(settings, 'trial').href;
 <style>
   .ciclo { display: inline-flex; margin: 0 auto 40px; padding: 5px; border-radius: 999px; background: var(--branco); border: 1px solid var(--cinza-300); }
   .planos { display: grid; justify-items: center; }
-  .ciclo button { font: inherit; font-weight: 700; font-size: 15px; border: 0; background: none; padding: 10px 22px; border-radius: 999px; cursor: pointer; color: var(--cinza-500); display: inline-flex; gap: 8px; align-items: center; }
-  .ciclo button[aria-pressed='true'] { background: var(--preto); color: var(--branco); }
-  .ciclo em { font-style: normal; font-size: 12px; background: var(--amarelo); color: var(--preto); padding: 3px 8px; border-radius: 999px; }
+  .ciclo { font-weight: 700; font-size: 15px; padding: 10px 22px; }
   .grade { width: 100%; display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: stretch; }
   .plano { position: relative; display: flex; flex-direction: column; gap: 18px; padding: 36px 32px; border-radius: var(--raio-l); background: var(--branco); border: 1px solid var(--cinza-300); }
   .plano.destaque { background: var(--preto); color: var(--branco); border-color: var(--preto); }
   .selo-destaque { position: absolute; top: 24px; right: 24px; font-size: 12px; font-weight: 700; background: var(--amarelo); color: var(--preto); padding: 5px 12px; border-radius: 999px; }
   .descricao { min-height: 3.2em; font-size: 15px; }
-  .preco { display: flex; align-items: baseline; gap: 6px; min-height: 64px; }
+  .preco { display: grid; justify-items: start; gap: 4px; min-height: 96px; align-content: end; }
+  .preco .valor { display: flex; align-items: baseline; gap: 6px; }
+  .preco .parcelas { font-size: 14px; font-weight: 700; color: var(--cinza-500); }
+  .preco .avista { font-size: 14px; font-weight: 600; color: var(--cinza-500); }
+  .escuro .preco .parcelas, .escuro .preco .avista { color: #a3a3a3; }
   .preco strong { font-size: 52px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
   .preco strong.texto { font-size: 32px; }
   .preco small { font-size: 15px; font-weight: 600; color: var(--cinza-500); }
@@ -89,21 +90,3 @@ const trialHref = ctaHref(settings, 'trial').href;
   .escuro li { border-color: #ffffff1f; }
   .nota { margin-top: 28px; font-size: 14px; text-align: center; }
 </style>
-
-<script>
-  document.querySelectorAll<HTMLElement>('[data-planos]').forEach((raiz) => {
-    raiz.querySelectorAll<HTMLButtonElement>('[data-ciclo]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const ciclo = btn.dataset.ciclo!;
-        raiz.querySelectorAll('[data-ciclo]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-        raiz.querySelectorAll<HTMLElement>('.preco').forEach((p) => {
-          const v = p.querySelector('[data-valor]');
-          if (v) v.textContent = ciclo === 'anual' ? p.dataset.anual! : p.dataset.mensal!;
-        });
-        raiz.querySelectorAll<HTMLAnchorElement>('a[data-acao="contratar"]').forEach((a) => {
-          try { const u = new URL(a.href); u.searchParams.set('billing', ciclo); a.href = u.toString(); } catch {}
-        });
-      });
-    });
-  });
-</script>

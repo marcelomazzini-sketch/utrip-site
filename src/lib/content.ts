@@ -22,7 +22,7 @@ export function ctaHref(settings: Settings, acao: string, opts: { plano?: string
   if (acao === 'contratar' && base !== '#') {
     const url = new URL(base);
     if (opts.plano) url.searchParams.set('plan', opts.plano);
-    url.searchParams.set('billing', opts.ciclo || 'mensal');
+    url.searchParams.set('billing', opts.ciclo || 'anual');
     return { href: url.toString(), externo: true };
   }
   return { href: base, externo: true };
